@@ -1,0 +1,245 @@
+<!--
+  HK-01 - Domestic assistive robot (MJCF model, reusable).
+
+  This file contains ONLY the robot. Include it from any scene with:
+      <include file="<relative path>/hk01.xml"/>
+  The scene is responsible for <option> (timestep 0.002 + implicitfast recommended),
+  the floor, lights and everything else.
+
+  Robot frame: x = forward, y = left, z = up. The root body origin is on the floor,
+  midway between the two drive wheels.
+
+  Dimensions: ~1.09 m tall, 0.25 m collision radius, ~23 kg total mass.
+
+  Collision bitmask convention (shared with the scenes):
+      bit 1 (value 1): floor            -> touched only by wheels and casters
+      bit 2 (value 2): environment      -> walls, furniture, obstacles, person
+      bit 3 (value 4): robot hull       -> touches the environment, never the floor
+  All decorative geoms have contype=conaffinity=0 and are massless (each body
+  declares an explicit <inertial>), so appearance never changes the physics.
+
+  Visual groups: 2 = visual geoms (shown), 3 = collision geoms (hidden by default),
+  4 = sensor sites (hidden by default; enable "Site groups > 4" in the viewer).
+
+  NOTE: geoms inherit the scene's main default class, so every physical geom sets
+  friction/condim/priority explicitly instead of relying on scene defaults.
+-->
+<mujoco model="hk01">
+  <default>
+    <default class="hk01">
+      <!-- Decorative geometry: no collisions, no mass contribution -->
+      <default class="hk01_visual">
+        <geom contype="0" conaffinity="0" group="2" density="0"/>
+        <default class="hk01_led">
+          <geom material="hk01_led"/>
+        </default>
+        <default class="hk01_face">
+          <geom material="hk01_face"/>
+        </default>
+      </default>
+      <!-- Collision geometry: invisible, explicit contact properties -->
+      <default class="hk01_collision">
+        <geom group="3" rgba="0.9 0.3 0.3 0.4" density="0" priority="1"/>
+      </default>
+      <!-- 2D LiDAR beams: rangefinder rays leave along each site's +z axis -->
+      <default class="hk01_lidar">
+        <site type="sphere" size="0.008" group="4" rgba="1 0.9 0.1 1"/>
+      </default>
+      <default class="hk01_wheel_joint">
+        <joint type="hinge" axis="0 1 0" damping="0.05" armature="0.01"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="hk01_shell"  rgba="0.96 0.96 0.97 1" specular="0.8" shininess="0.85" reflectance="0.12"/>
+    <material name="hk01_dark"   rgba="0.20 0.22 0.25 1" specular="0.4" shininess="0.5"/>
+    <material name="hk01_grey"   rgba="0.55 0.58 0.62 1" specular="0.6" shininess="0.6"/>
+    <material name="hk01_rubber" rgba="0.07 0.07 0.07 1" specular="0.1" shininess="0.1"/>
+    <material name="hk01_metal"  rgba="0.78 0.80 0.83 1" specular="0.9" shininess="0.9" reflectance="0.2"/>
+    <material name="hk01_screen" rgba="0.03 0.04 0.06 1" specular="1"   shininess="1"   reflectance="0.25"/>
+    <!-- Emissive materials. Geoms using them set their own rgba, which overrides the
+         material colour and is what HK01 (robot/hk01.py) changes at runtime. -->
+    <material name="hk01_led"    rgba="1 1 1 1" emission="0.9" specular="0.5"/>
+    <material name="hk01_face"   rgba="1 1 1 1" emission="1.0"/>
+  </asset>
+
+  <worldbody>
+    <!-- ================================================================== -->
+    <!--  ROOT BODY: chassis + torso (one rigid body, 6-DoF free joint)      -->
+    <!-- ================================================================== -->
+    <body name="hk01" childclass="hk01">
+      <freejoint name="hk01_root"/>
+      <!-- Battery and motors in the base keep the centre of mass low (z ~ 0.25 m) -->
+      <inertial pos="0 0 0.25" mass="18" diaginertia="0.85 0.85 0.38"/>
+
+      <!-- ---------- Collision geometry ---------- -->
+      <!-- Hull: one cylinder enclosing the whole robot (wheels and head included) -->
+      <geom name="hk01_hull" class="hk01_collision" type="cylinder" pos="0 0 0.575" size="0.25 0.545"
+            contype="4" conaffinity="2" condim="3" friction="0.2 0.005 0.0001"/>
+      <!-- Passive casters (front/back): frictionless spheres, they only support weight -->
+      <geom name="hk01_caster_front" class="hk01_collision" type="sphere" pos="0.15 0 0.03" size="0.03"
+            contype="1" conaffinity="0" condim="1" friction="0 0 0"/>
+      <geom name="hk01_caster_back" class="hk01_collision" type="sphere" pos="-0.15 0 0.03" size="0.03"
+            contype="1" conaffinity="0" condim="1" friction="0 0 0"/>
+
+      <!-- ---------- Visual: mobile base ---------- -->
+      <geom name="hk01_chassis" class="hk01_visual" type="cylinder" pos="0 0 0.1" size="0.2 0.07" material="hk01_dark"/>
+      <geom name="hk01_bumper"  class="hk01_visual" type="cylinder" pos="0 0 0.07" size="0.207 0.025" material="hk01_rubber"/>
+      <geom class="hk01_visual" type="cylinder" pos="0 0 0.172" size="0.195 0.004" material="hk01_grey"/>
+      <geom class="hk01_visual" type="sphere" pos="0.15 0 0.03"  size="0.03" material="hk01_metal"/>
+      <geom class="hk01_visual" type="sphere" pos="-0.15 0 0.03" size="0.03" material="hk01_metal"/>
+      <!-- Front "headlights" (always white) -->
+      <geom class="hk01_visual" type="sphere" pos="0.196 0.07 0.12"  size="0.014" material="hk01_led" rgba="1 1 0.95 1"/>
+      <geom class="hk01_visual" type="sphere" pos="0.196 -0.07 0.12" size="0.014" material="hk01_led" rgba="1 1 0.95 1"/>
+
+      <!-- ---------- Visual: rounded torso ---------- -->
+      <geom name="hk01_torso" class="hk01_visual" type="ellipsoid" pos="0 0 0.44" size="0.19 0.19 0.28" material="hk01_shell"/>
+      <!-- Chest panel with a small status LED -->
+      <geom class="hk01_visual" type="ellipsoid" pos="0.162 0 0.52" size="0.03 0.065 0.05" material="hk01_screen"/>
+      <geom name="hk01_led_chest" class="hk01_led" type="sphere" pos="0.19 0 0.52" size="0.012" rgba="0.3 0.6 1 1"/>
+      <!-- Small rounded arms -->
+      <geom class="hk01_visual" type="ellipsoid" pos="0 0.2 0.45"  size="0.045 0.035 0.13" material="hk01_shell"/>
+      <geom class="hk01_visual" type="ellipsoid" pos="0 -0.2 0.45" size="0.045 0.035 0.13" material="hk01_shell"/>
+      <!-- Neck -->
+      <geom class="hk01_visual" type="cylinder" pos="0 0 0.74" size="0.05 0.04" material="hk01_grey"/>
+
+      <!-- ---------- Status LEDs (colour = current action) ---------- -->
+      <geom name="hk01_led_waist" class="hk01_led" type="cylinder" pos="0 0 0.38" size="0.186 0.012" rgba="0.3 0.6 1 1"/>
+      <!-- Soft light on the floor around the robot, same colour as the LEDs -->
+      <light name="hk01_floor_glow" pos="0 0 0.3" dir="0 0 -1" cutoff="80" exponent="1"
+             diffuse="0.15 0.3 0.5" specular="0 0 0" castshadow="false" attenuation="1 0 4"/>
+
+      <!-- ---------- Sensors sites ---------- -->
+      <site name="hk01_imu" pos="0 0 0.15" size="0.02" group="4"/>
+      <!-- Bumper: any contact of the hull inside this volume counts as a collision.
+           It starts 1.5 cm above the floor: low enough to include the bottom rim of the
+           hull (z = 3 cm, where sustained contacts happen), while caster-floor contacts
+           (z = 0) are not counted. -->
+      <site name="hk01_bumper_zone" type="cylinder" pos="0 0 0.5775" size="0.27 0.5625" group="4" rgba="1 0 0 0.1"/>
+      <!-- 2D LiDAR: 16 rangefinders, every 22.5 deg, 0.08 m above the floor (low enough
+           to see shoes and toys, above rugs). Sites start outside the hull radius. -->
+      <site name="hk01_lidar_00" class="hk01_lidar" pos=" 0.2600  0.0000 0.08" zaxis=" 1.0000  0.0000 0"/>
+      <site name="hk01_lidar_01" class="hk01_lidar" pos=" 0.2402  0.0995 0.08" zaxis=" 0.9239  0.3827 0"/>
+      <site name="hk01_lidar_02" class="hk01_lidar" pos=" 0.1838  0.1838 0.08" zaxis=" 0.7071  0.7071 0"/>
+      <site name="hk01_lidar_03" class="hk01_lidar" pos=" 0.0995  0.2402 0.08" zaxis=" 0.3827  0.9239 0"/>
+      <site name="hk01_lidar_04" class="hk01_lidar" pos=" 0.0000  0.2600 0.08" zaxis=" 0.0000  1.0000 0"/>
+      <site name="hk01_lidar_05" class="hk01_lidar" pos="-0.0995  0.2402 0.08" zaxis="-0.3827  0.9239 0"/>
+      <site name="hk01_lidar_06" class="hk01_lidar" pos="-0.1838  0.1838 0.08" zaxis="-0.7071  0.7071 0"/>
+      <site name="hk01_lidar_07" class="hk01_lidar" pos="-0.2402  0.0995 0.08" zaxis="-0.9239  0.3827 0"/>
+      <site name="hk01_lidar_08" class="hk01_lidar" pos="-0.2600  0.0000 0.08" zaxis="-1.0000  0.0000 0"/>
+      <site name="hk01_lidar_09" class="hk01_lidar" pos="-0.2402 -0.0995 0.08" zaxis="-0.9239 -0.3827 0"/>
+      <site name="hk01_lidar_10" class="hk01_lidar" pos="-0.1838 -0.1838 0.08" zaxis="-0.7071 -0.7071 0"/>
+      <site name="hk01_lidar_11" class="hk01_lidar" pos="-0.0995 -0.2402 0.08" zaxis="-0.3827 -0.9239 0"/>
+      <site name="hk01_lidar_12" class="hk01_lidar" pos=" 0.0000 -0.2600 0.08" zaxis=" 0.0000 -1.0000 0"/>
+      <site name="hk01_lidar_13" class="hk01_lidar" pos=" 0.0995 -0.2402 0.08" zaxis=" 0.3827 -0.9239 0"/>
+      <site name="hk01_lidar_14" class="hk01_lidar" pos=" 0.1838 -0.1838 0.08" zaxis=" 0.7071 -0.7071 0"/>
+      <site name="hk01_lidar_15" class="hk01_lidar" pos=" 0.2402 -0.0995 0.08" zaxis=" 0.9239 -0.3827 0"/>
+
+      <!-- Third-person camera that follows the robot (useful for videos) -->
+      <camera name="hk01_chase" mode="trackcom" pos="0 -2.4 1.7" xyaxes="1 0 0 0 0.6 0.8"/>
+
+      <!-- ================================================================ -->
+      <!--  HEAD (welded for now; a separate body so a pan joint can be      -->
+      <!--  added later to look at the person)                               -->
+      <!-- ================================================================ -->
+      <body name="hk01_head" pos="0 0 0.88">
+        <inertial pos="0 0 0" mass="1.5" diaginertia="0.012 0.010 0.012"/>
+        <geom name="hk01_head_shell" class="hk01_visual" type="ellipsoid" size="0.16 0.19 0.13" material="hk01_shell"/>
+        <!-- Face screen (black glass visor) -->
+        <geom name="hk01_screen" class="hk01_visual" type="ellipsoid" pos="0.14 0 0" size="0.03 0.13 0.085" material="hk01_screen"/>
+
+        <!-- Face elements. HK01.set_expression() shows/hides, resizes and recolours them. -->
+        <geom name="hk01_eye_left"  class="hk01_face" type="ellipsoid" pos="0.166 0.05 0.015"  size="0.006 0.022 0.032" rgba="0.35 0.85 1 1"/>
+        <geom name="hk01_eye_right" class="hk01_face" type="ellipsoid" pos="0.166 -0.05 0.015" size="0.006 0.022 0.032" rgba="0.35 0.85 1 1"/>
+        <geom name="hk01_mouth_smile_l" class="hk01_face" type="capsule" fromto="0.166 0.045 -0.028 0.168 0.016 -0.042"  size="0.006" rgba="0.35 0.85 1 1"/>
+        <geom name="hk01_mouth_smile_c" class="hk01_face" type="capsule" fromto="0.168 0.016 -0.042 0.168 -0.016 -0.042" size="0.006" rgba="0.35 0.85 1 1"/>
+        <geom name="hk01_mouth_smile_r" class="hk01_face" type="capsule" fromto="0.168 -0.016 -0.042 0.166 -0.045 -0.028" size="0.006" rgba="0.35 0.85 1 1"/>
+        <geom name="hk01_mouth_frown_l" class="hk01_face" type="capsule" fromto="0.166 0.045 -0.05 0.168 0.016 -0.036"  size="0.006" rgba="0.35 0.85 1 0"/>
+        <geom name="hk01_mouth_frown_c" class="hk01_face" type="capsule" fromto="0.168 0.016 -0.036 0.168 -0.016 -0.036" size="0.006" rgba="0.35 0.85 1 0"/>
+        <geom name="hk01_mouth_frown_r" class="hk01_face" type="capsule" fromto="0.168 -0.016 -0.036 0.166 -0.045 -0.05" size="0.006" rgba="0.35 0.85 1 0"/>
+        <geom name="hk01_mouth_flat"    class="hk01_face" type="capsule" fromto="0.168 0.03 -0.04 0.168 -0.03 -0.04"     size="0.006" rgba="0.35 0.85 1 0"/>
+        <geom name="hk01_brow_left"  class="hk01_face" type="capsule" fromto="0.162 0.025 0.068 0.16 0.075 0.054"   size="0.005" rgba="0.35 0.85 1 0"/>
+        <geom name="hk01_brow_right" class="hk01_face" type="capsule" fromto="0.162 -0.025 0.068 0.16 -0.075 0.054" size="0.005" rgba="0.35 0.85 1 0"/>
+
+        <!-- "Ear" LEDs and antenna status light (same colour as the waist ring) -->
+        <geom name="hk01_led_ear_left"  class="hk01_led" type="cylinder" pos="0 0.186 0"  size="0.04 0.012" zaxis="0 1 0" rgba="0.3 0.6 1 1"/>
+        <geom name="hk01_led_ear_right" class="hk01_led" type="cylinder" pos="0 -0.186 0" size="0.04 0.012" zaxis="0 1 0" rgba="0.3 0.6 1 1"/>
+        <geom class="hk01_visual" type="capsule" fromto="0 0 0.12 0 0 0.19" size="0.008" material="hk01_grey"/>
+        <geom name="hk01_led_antenna" class="hk01_led" type="sphere" pos="0 0 0.2" size="0.022" rgba="0.3 0.6 1 1"/>
+
+        <!-- Onboard RGB camera behind the visor, looking forward (+x) -->
+        <camera name="hk01_head_cam" pos="0.17 0 0.03" xyaxes="0 -1 0 0 0 1" fovy="70"/>
+      </body>
+
+      <!-- ================================================================ -->
+      <!--  DRIVE WHEELS (differential drive). Positive speed = forward.     -->
+      <!--  Radius 0.075 m, track width (distance between wheels) 0.45 m.    -->
+      <!-- ================================================================ -->
+      <body name="hk01_wheel_left_link" pos="0 0.225 0.075">
+        <joint name="hk01_wheel_left" class="hk01_wheel_joint"/>
+        <inertial pos="0 0 0" mass="1.5" diaginertia="0.0023 0.0042 0.0023"/>
+        <geom name="hk01_wheel_left" class="hk01_collision" type="cylinder" size="0.075 0.02" zaxis="0 1 0"
+              contype="1" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+        <geom class="hk01_visual" type="cylinder" size="0.075 0.02" zaxis="0 1 0" material="hk01_rubber"/>
+        <geom class="hk01_visual" type="cylinder" size="0.045 0.021" zaxis="0 1 0" material="hk01_metal"/>
+        <!-- spoke marker so the rotation is visible -->
+        <geom class="hk01_visual" type="box" pos="0 0.021 0.03" size="0.008 0.001 0.03" material="hk01_dark"/>
+      </body>
+      <body name="hk01_wheel_right_link" pos="0 -0.225 0.075">
+        <joint name="hk01_wheel_right" class="hk01_wheel_joint"/>
+        <inertial pos="0 0 0" mass="1.5" diaginertia="0.0023 0.0042 0.0023"/>
+        <geom name="hk01_wheel_right" class="hk01_collision" type="cylinder" size="0.075 0.02" zaxis="0 1 0"
+              contype="1" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+        <geom class="hk01_visual" type="cylinder" size="0.075 0.02" zaxis="0 1 0" material="hk01_rubber"/>
+        <geom class="hk01_visual" type="cylinder" size="0.045 0.021" zaxis="0 1 0" material="hk01_metal"/>
+        <geom class="hk01_visual" type="box" pos="0 -0.021 0.03" size="0.008 0.001 0.03" material="hk01_dark"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Wheel velocity servos: ctrl = target wheel speed in rad/s.
+       8 rad/s * 0.075 m = 0.6 m/s top speed (safe around elderly people).
+       kv=20 keeps the steady-state speed error ~1% (torque = kv * speed error);
+       with kv=4 the robot turned ~6% slower than commanded. -->
+  <actuator>
+    <velocity name="hk01_wheel_left_vel"  joint="hk01_wheel_left"  kv="20"
+              ctrllimited="true" ctrlrange="-8 8" forcelimited="true" forcerange="-6 6"/>
+    <velocity name="hk01_wheel_right_vel" joint="hk01_wheel_right" kv="20"
+              ctrllimited="true" ctrlrange="-8 8" forcelimited="true" forcerange="-6 6"/>
+  </actuator>
+
+  <sensor>
+    <!-- Wheel encoders -->
+    <jointpos name="hk01_wheel_left_pos"  joint="hk01_wheel_left"/>
+    <jointpos name="hk01_wheel_right_pos" joint="hk01_wheel_right"/>
+    <jointvel name="hk01_wheel_left_vel"  joint="hk01_wheel_left"/>
+    <jointvel name="hk01_wheel_right_vel" joint="hk01_wheel_right"/>
+    <!-- IMU -->
+    <accelerometer name="hk01_accel" site="hk01_imu"/>
+    <gyro          name="hk01_gyro"  site="hk01_imu"/>
+    <!-- Bumper -->
+    <touch name="hk01_bumper" site="hk01_bumper_zone"/>
+    <!-- 2D LiDAR (returns -1 when nothing is hit within the cutoff) -->
+    <rangefinder name="hk01_lidar_00" site="hk01_lidar_00" cutoff="4"/>
+    <rangefinder name="hk01_lidar_01" site="hk01_lidar_01" cutoff="4"/>
+    <rangefinder name="hk01_lidar_02" site="hk01_lidar_02" cutoff="4"/>
+    <rangefinder name="hk01_lidar_03" site="hk01_lidar_03" cutoff="4"/>
+    <rangefinder name="hk01_lidar_04" site="hk01_lidar_04" cutoff="4"/>
+    <rangefinder name="hk01_lidar_05" site="hk01_lidar_05" cutoff="4"/>
+    <rangefinder name="hk01_lidar_06" site="hk01_lidar_06" cutoff="4"/>
+    <rangefinder name="hk01_lidar_07" site="hk01_lidar_07" cutoff="4"/>
+    <rangefinder name="hk01_lidar_08" site="hk01_lidar_08" cutoff="4"/>
+    <rangefinder name="hk01_lidar_09" site="hk01_lidar_09" cutoff="4"/>
+    <rangefinder name="hk01_lidar_10" site="hk01_lidar_10" cutoff="4"/>
+    <rangefinder name="hk01_lidar_11" site="hk01_lidar_11" cutoff="4"/>
+    <rangefinder name="hk01_lidar_12" site="hk01_lidar_12" cutoff="4"/>
+    <rangefinder name="hk01_lidar_13" site="hk01_lidar_13" cutoff="4"/>
+    <rangefinder name="hk01_lidar_14" site="hk01_lidar_14" cutoff="4"/>
+    <rangefinder name="hk01_lidar_15" site="hk01_lidar_15" cutoff="4"/>
+    <!-- Ground truth (debugging only: NOT part of the agent's observation) -->
+    <framepos    name="hk01_true_pos"  objtype="site" objname="hk01_imu"/>
+    <framequat   name="hk01_true_quat" objtype="site" objname="hk01_imu"/>
+    <velocimeter name="hk01_true_linvel" site="hk01_imu"/>
+  </sensor>
+</mujoco>
