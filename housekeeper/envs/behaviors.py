@@ -9,13 +9,14 @@ high-level agent has to learn.
     OFFER_HELP   offer help WITHOUT moving closer (turns to face the person).
                  It only works within 1.3 m and with line of sight.
     MOVE_AWAY    go to a spot at least 2.0 m from the person
-    ALERT        stay still and signal an alarm (red blinking light)
+    ALERT        stay still and signal an alarm (red blinking light). It only reaches
+                 the caregivers if the robot can SEE a fallen person (2.5 m)
     RETURN_HOME  drive back to the charging dock
 
-Courtesy: while the person is walking, every behaviour that drives the robot gives way.
-If the robot is on the person's path it steps aside, and it never plans a route that
-crosses in front of them. WAIT, OFFER_HELP and ALERT stay still by definition: if
-the robot is in the way then, choosing another action is up to the high-level agent.
+Courtesy (built into EVERY action): the robot never stays on the path of a walking
+person. If it is in the way it steps aside, even during WAIT, OFFER_HELP or ALERT,
+and while driving it never plans a route that crosses in front of them. An assistive
+robot must not get in the way, so this is not left for the agent to learn.
 The robot knows where the person is heading (a real robot would have to predict it).
 
 OFFER_HELP does not drive on purpose: otherwise it would make APPROACH pointless,
@@ -24,26 +25,15 @@ and the agent could not learn to get close first.
 
 from __future__ import annotations
 
-from enum import IntEnum
-
 import mujoco
 import numpy as np
 
+from housekeeper.envs.actions import Action
 from housekeeper.envs.controllers import LowLevelController
 from housekeeper.envs.house_world import HOME_POSE, HouseWorld
 from housekeeper.envs.nav_env import goal_polar
 from housekeeper.envs.person import wrap_angle
 from housekeeper.robot.hk01 import ACTION_COLORS
-
-
-class Action(IntEnum):
-    APPROACH = 0
-    FOLLOW = 1
-    WAIT = 2
-    OFFER_HELP = 3
-    MOVE_AWAY = 4
-    ALERT = 5
-    RETURN_HOME = 6
 
 
 APPROACH_DISTANCE = 0.9     # m between centres
@@ -53,11 +43,13 @@ HELP_DISTANCE = 1.3         # OFFER_HELP works within this distance...
 HELP_MAX_BEARING = np.radians(30)  # ...while facing the person
 AWAY_DISTANCE = 2.0         # MOVE_AWAY is satisfied beyond this distance
 HOME_RADIUS = 0.15
+FALLEN_STOP_DISTANCE = 1.5  # m from the centre of a lying person (the body is long)
+ALERT_VERIFY_DISTANCE = 2.5 # m, the robot must see a fall this close to report it
 REPLAN_PERIOD = 0.5         # s
 # Courtesy while the person walks (distances from the person's upcoming path)
 CORRIDOR_CLEARANCE = 0.62   # m, closer than this the robot is in the way
 CORRIDOR_TARGET = 0.75      # m, where it steps aside to
-_SIGHT_HEIGHT = 1.2         # m: above furniture, below the door lintels
+_SIGHT_HEIGHT = 1.2         # m: above furniture, below the top of the walls
 
 
 def line_of_sight(world: HouseWorld) -> bool:
@@ -125,7 +117,8 @@ class BehaviorExecutor:
         yielding = self._give_way()
         if yielding is not None:
             return yielding
-        if self.world.robot_person_distance() <= APPROACH_DISTANCE and line_of_sight(self.world):
+        stop = FALLEN_STOP_DISTANCE if self.world.person.is_fallen else APPROACH_DISTANCE
+        if self.world.robot_person_distance() <= stop and line_of_sight(self.world):
             return self._face_person()
         return self._drive_to(tuple(self.world.person.position), avoid_person=False)
 
@@ -146,11 +139,11 @@ class BehaviorExecutor:
 
     def _do_wait(self):
         self._express("neutral")
-        return 0.0, 0.0
+        return self._give_way() or (0.0, 0.0)
 
     def _do_offer_help(self):
         self._express("attentive")
-        return self._face_person()
+        return self._give_way() or self._face_person()
 
     def _do_move_away(self):
         self._express("neutral")
@@ -172,7 +165,7 @@ class BehaviorExecutor:
         bright = (self._clock % 0.5) < 0.25
         color = np.array(ACTION_COLORS["alert"])
         self.world.robot.set_led_color(tuple(color if bright else 0.25 * color))
-        return 0.0, 0.0
+        return self._give_way() or (0.0, 0.0)
 
     def _do_return_home(self):
         x, y, yaw = self.world.robot.true_pose()
@@ -258,8 +251,8 @@ class BehaviorExecutor:
                           if np.hypot(a - x, b - y) > CORRIDOR_CLEARANCE]
                 path = grid.plan((x, y), target, avoid=avoid)
             else:
-                if avoid_person:
-                    path = grid.plan((x, y), target, avoid=[(float(px), float(py), 0.25)])
+                if avoid_person or self.world.person.is_fallen:
+                    path = grid.plan((x, y), target, avoid=self.world.person.occupied_circles())
                 if path is None:  # e.g. the person is standing in the only doorway
                     path = grid.plan((x, y), target)
             self._path, self._plan_age = path, 0.0
@@ -296,7 +289,7 @@ class BehaviorExecutor:
         # Try candidates spread from near to far; reject long detours (e.g. other side of a wall).
         for point in points[:: max(1, len(points) // 12)][:12]:
             target = (float(point[0]), float(point[1]))
-            path = grid.plan((x, y), target, avoid=[(float(px), float(py), 0.25)])
+            path = grid.plan((x, y), target, avoid=self.world.person.occupied_circles())
             if path is None:
                 continue
             nodes = np.array([(x, y), *path])

@@ -24,7 +24,7 @@ from housekeeper.robot.hk01 import ASSETS_DIR, HK01
 
 HOUSE_XML = ASSETS_DIR / "scenes" / "house.xml"
 
-HOME_POSE = (-4.4, 0.0, 0.0)     # robot charging dock: x, y, yaw
+HOME_POSE = (-5.9, 0.0, 0.0)     # robot charging dock: x, y, yaw
 ROBOT_NAV_RADIUS = 0.30          # m, hull radius 0.25 + safety margin
 BEHAVIOUR_DT = 0.05              # s, the person decides at 20 Hz
 DEFAULT_OBSTACLE_RANGE = (3, NUM_OBSTACLES)  # random number of obstacles (inclusive)

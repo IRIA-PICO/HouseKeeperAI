@@ -19,7 +19,7 @@
     One step     0.1 s of simulation (10 Hz control, 500 Hz physics).
     terminated   goal reached (or collision, only if terminate_on_collision=True).
     truncated    time limit reached.
-    reward       compute_reward() is EMPTY: writing it is your RL work.
+    reward       draft in envs/rewards.py (progress, success, collisions, smoothness...)
 
 Goals are sampled so that they can be reached with local obstacle avoidance: the
 shortest path is at most `max_detour` times the straight-line distance. This is how
@@ -40,6 +40,7 @@ from gymnasium import spaces
 from housekeeper.envs.house_world import HouseWorld
 from housekeeper.envs.navigation import HOUSE_BOUNDS
 from housekeeper.envs.person import PersonConfig, wrap_angle
+from housekeeper.envs.rewards import NavRewardWeights, nav_reward_terms
 from housekeeper.robot.hk01 import (
     COLLISION_DEBOUNCE_S,
     HK01,
@@ -114,7 +115,8 @@ class NavEnv(gym.Env):
 
     def __init__(self, render_mode: str | None = None, config: NavConfig | None = None,
                  person_config: PersonConfig | None = None,
-                 width: int = 960, height: int = 540, camera: str = "top", **config_overrides: Any):
+                 width: int = 960, height: int = 540, camera: str = "top",
+                 reward_weights: NavRewardWeights | None = None, **config_overrides: Any):
         """camera: used by rgb_array. "top" shows the whole floor; with "overview" the
         front walls hide part of the southern rooms.
         config_overrides: any NavConfig field, e.g. NavEnv(include_person=False).
@@ -122,11 +124,12 @@ class NavEnv(gym.Env):
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
             raise ValueError(f"Unknown render_mode {render_mode!r}")
         self.render_mode = render_mode
+        self.reward_weights = reward_weights or NavRewardWeights()
         self.config = NavConfig(**{**vars(config or NavConfig()), **config_overrides})
-        self.world = HouseWorld(person_config)
+        # No falls in the navigation task unless a PersonConfig asks for them.
+        self.world = HouseWorld(person_config or PersonConfig(fall_rate_walking=0.0, fall_rate_standing=0.0))
         self._goal_mocap = self.world.model.body("goal_marker").mocapid[0]
         self._hull_id = self.world.model.geom("hk01_hull").id
-        self._person_geom_id = self.world.model.geom("person_collision").id
 
         self.action_space = spaces.Box(-1.0, 1.0, shape=(2,), dtype=np.float32)
         low = np.concatenate([np.zeros(NUM_LIDAR_BEAMS + 1), -np.ones(4), [0.0], -np.ones(2)])
@@ -149,10 +152,11 @@ class NavEnv(gym.Env):
     # ------------------------------------------------------------------ #
     #  Reward: yours to write
     # ------------------------------------------------------------------ #
-    def compute_reward(self, obs: np.ndarray, action: np.ndarray, info: dict) -> float:
-        """TODO (students): design the low-level reward. Returns 0.0 for now.
+    def reward_function(self, obs: np.ndarray, action: np.ndarray, info: dict) -> float:
+        """Low-level reward: DRAFT defined in envs/rewards.py, for you to review.
 
-        Called once per step, after the simulation.
+        Called once per step, after the simulation. The value of each term is stored
+        in info["reward_terms"]. To use your own reward, override this method.
 
         obs     observation after the step (see OBS_SLICES).
         action  the action just applied, in [-1, 1].
@@ -180,7 +184,9 @@ class NavEnv(gym.Env):
         You also have self._prev_action (the action of the PREVIOUS step) while this
         method runs, and self.world for anything else you want to measure.
         """
-        return 0.0
+        terms = nav_reward_terms(info, action, self._prev_action, self.reward_weights)
+        info["reward_terms"] = terms
+        return sum(terms.values())
 
     # ------------------------------------------------------------------ #
     #  Gymnasium API
@@ -250,7 +256,7 @@ class NavEnv(gym.Env):
         info = self._build_info(collision, new_collision, with_person, max_force)
         terminated = info["is_success"] or (self.config.terminate_on_collision and collision)
         truncated = not terminated and self._steps >= self._max_steps
-        reward = float(self.compute_reward(obs, action, info))
+        reward = float(self.reward_function(obs, action, info))
         self._prev_action = action
 
         if self.render_mode == "human":
@@ -291,9 +297,8 @@ class NavEnv(gym.Env):
         }
 
     def _touching_person(self) -> bool:
-        data = self.world.data
-        pair = {self._hull_id, self._person_geom_id}
-        return any({int(c.geom1), int(c.geom2)} == pair for c in data.contact)
+        pairs = [{self._hull_id, g} for g in self.world.person.collision_geom_ids]
+        return any({int(c.geom1), int(c.geom2)} in pairs for c in self.world.data.contact)
 
     def _sample_task(self, start, goal):
         """Pick a start pose and a goal; returns (start, goal, shortest path length)."""
@@ -366,7 +371,7 @@ class NavEnv(gym.Env):
                 self._viewer = mujoco_viewer.launch_passive(self.world.model, self.world.data)
                 with self._viewer.lock():
                     self._viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = 0
-                    self._viewer.cam.distance, self._viewer.cam.azimuth = 13.0, 90.0
+                    self._viewer.cam.distance, self._viewer.cam.azimuth = 17.0, 90.0
                     self._viewer.cam.elevation = -60.0
                 self._next_frame_time = time.perf_counter()
             if self._viewer.is_running():

@@ -3,12 +3,16 @@
     Action       Discrete(7): APPROACH, FOLLOW, WAIT, OFFER_HELP, MOVE_AWAY, ALERT,
                  RETURN_HOME (see envs/behaviors.py)
 
-    Observation  Box(36,) float32, see OBS_SLICES
-                   robot_pose      4   x/5, y/4, cos(yaw), sin(yaw)
-                   person_position 2   x/5, y/4
-                   relative        3   distance/10, cos and sin of the bearing to the person
-                   activity        4   one-hot: RESTING, WALKING, ASKING_HELP, SOLO_ACTIVITY
+    Observation  Box(41,) float32, see OBS_SLICES
+                   robot_pose      4   x/6.5, y/5.5, cos(yaw), sin(yaw)
+                   person_position 2   x/6.5, y/5.5
+                   person_velocity 2   vx/0.8, vy/0.8 (world frame)
+                   relative        3   distance/15, cos and sin of the bearing to the person
+                   activity        5   one-hot: RESTING, WALKING, ASKING_HELP, SOLO_ACTIVITY,
+                                       FALLEN
                    help_request    1   1 while the person is asking for help
+                   waiting_time    1   seconds asking for help or lying on the floor, /60
+                   alert_raised    1   1 once the current fall has been reported
                    obstacle        1   closest LiDAR reading / 4 m (the person counts too)
                    last_actions   21   one-hot of the last 3 actions, most recent first
                  Positions and activity are exact: a real robot would need localisation
@@ -16,8 +20,8 @@
 
     One step     one decision = 1 s of simulation (the behaviour runs at 10 Hz)
     Episode      60 s (truncated=True). It never terminates early.
-    reward       compute_reward() is EMPTY: writing it (or learning it from human
-                 preferences) is your RL work.
+    reward       hand-designed draft in envs/rewards.py. For RLHF, override
+                 reward_function() with your learned reward model.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ import numpy as np
 from gymnasium import spaces
 
 from housekeeper.envs.behaviors import (
+    ALERT_VERIFY_DISTANCE,
     HELP_DISTANCE,
     HELP_MAX_BEARING,
     HOME_RADIUS,
@@ -44,6 +49,7 @@ from housekeeper.envs.controllers import LowLevelController, ScriptedController
 from housekeeper.envs.house_world import HOME_POSE, HouseWorld
 from housekeeper.envs.nav_env import goal_polar
 from housekeeper.envs.person import SPOTS, PersonConfig, PersonState
+from housekeeper.envs.rewards import AssistRewardWeights, assist_reward_terms
 from housekeeper.robot.hk01 import COLLISION_DEBOUNCE_S, LIDAR_RANGE
 
 NUM_ACTIONS = len(Action)
@@ -53,13 +59,18 @@ PERSONAL_SPACE = 0.8   # m between centres, only used for the info measurements
 OBS_SLICES = {
     "robot_pose": slice(0, 4),
     "person_position": slice(4, 6),
-    "relative": slice(6, 9),
-    "activity": slice(9, 13),
-    "help_request": slice(13, 14),
-    "obstacle": slice(14, 15),
-    "last_actions": slice(15, 15 + HISTORY_LENGTH * NUM_ACTIONS),
+    "person_velocity": slice(6, 8),
+    "relative": slice(8, 11),
+    "activity": slice(11, 16),
+    "help_request": slice(16, 17),
+    "waiting_time": slice(17, 18),
+    "alert_raised": slice(18, 19),
+    "obstacle": slice(19, 20),
+    "last_actions": slice(20, 20 + HISTORY_LENGTH * NUM_ACTIONS),
 }
-OBS_SIZE = 15 + HISTORY_LENGTH * NUM_ACTIONS
+OBS_SIZE = 20 + HISTORY_LENGTH * NUM_ACTIONS
+_VELOCITY_SCALE = 0.8   # m/s
+_WAITING_SCALE = 60.0   # s
 
 
 @dataclass(frozen=True)
@@ -77,6 +88,7 @@ class AssistEnv(gym.Env):
                  person_config: PersonConfig | None = None,
                  controller: LowLevelController | None = None,
                  width: int = 960, height: int = 540, camera: str = "top",
+                 reward_weights: AssistRewardWeights | None = None,
                  **config_overrides: Any):
         """controller: low-level controller, ScriptedController() by default.
         config_overrides: any AssistConfig field, e.g. AssistEnv(num_obstacles=0).
@@ -84,11 +96,11 @@ class AssistEnv(gym.Env):
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
             raise ValueError(f"Unknown render_mode {render_mode!r}")
         self.render_mode = render_mode
+        self.reward_weights = reward_weights or AssistRewardWeights()
         self.config = AssistConfig(**{**vars(config or AssistConfig()), **config_overrides})
         self.world = HouseWorld(person_config)
         self.executor = BehaviorExecutor(self.world, controller or ScriptedController())
         self._hull_id = self.world.model.geom("hk01_hull").id
-        self._person_geom_id = self.world.model.geom("person_collision").id
 
         self.action_space = spaces.Discrete(NUM_ACTIONS)
         low = np.full(OBS_SIZE, -1.0, np.float32)
@@ -110,10 +122,13 @@ class AssistEnv(gym.Env):
     # ------------------------------------------------------------------ #
     #  Reward: yours to write (or to replace with a learned reward model)
     # ------------------------------------------------------------------ #
-    def compute_reward(self, obs: np.ndarray, action: int, info: dict) -> float:
-        """TODO (students): design the high-level reward. Returns 0.0 for now.
+    # Not called compute_reward: Stable-Baselines3 would treat the env as a GoalEnv.
+    def reward_function(self, obs: np.ndarray, action: int, info: dict) -> float:
+        """High-level reward: DRAFT defined in envs/rewards.py, for you to review.
 
-        Called once per decision, after simulating it.
+        Called once per decision, after simulating it. The value of each term is
+        stored in info["reward_terms"]. To use your own (or a learned) reward,
+        override this method.
 
         obs     observation after the decision (see OBS_SLICES).
         action  the action just executed (see Action).
@@ -134,6 +149,15 @@ class AssistEnv(gym.Env):
             request_ignored              a help request ended without being helped
             help_waiting_time            s the current request has been waiting (0 if none)
             help_requests, help_delivered_count, requests_ignored   episode totals
+          Falls
+            person_fallen                True while the person is on the floor
+            alert_raised                 True if ALERT reported a fall in this decision
+            alert_active                 True if the current fall has already been reported
+            false_alarm                  ALERT chosen without any fall
+            alert_unverified             ALERT chosen for a fall the robot could not see
+            fall_waiting_time            s on the floor without being reported (else 0)
+            fall_ignored                 the person got up without anyone raising an alert
+            falls, falls_alerted_count, falls_ignored_count    episode totals
           Courtesy
             blocking_person              fraction of the decision in which the robot stopped
                                          the walking person from moving on
@@ -146,7 +170,9 @@ class AssistEnv(gym.Env):
 
         self.world gives access to anything else you want to measure.
         """
-        return 0.0
+        terms = assist_reward_terms(info, action, self.reward_weights)
+        info["reward_terms"] = terms
+        return sum(terms.values())
 
     # ------------------------------------------------------------------ #
     #  Gymnasium API
@@ -193,7 +219,9 @@ class AssistEnv(gym.Env):
         previous_distance = world.robot_person_distance()
         action_changed = bool(self._history) and self._history[0] != action
         self._events = dict.fromkeys(
-            ("help_delivered", "request_ignored", "collision", "new_collision", "collision_with_person"), False)
+            ("help_delivered", "request_ignored", "collision", "new_collision", "collision_with_person",
+             "alert_raised", "fall_ignored"), False)
+        saw_fall = person.is_fallen
         offered_while_asked = action == Action.OFFER_HELP and previous_state == PersonState.ASKING_HELP
 
         self.executor.start(action)
@@ -201,6 +229,7 @@ class AssistEnv(gym.Env):
         blocked_time, abandoned_before = 0, person.walks_abandoned
         for _ in range(self._substeps):
             was_asking = person.is_asking_help
+            was_fallen, was_reported = person.is_fallen, person.alert_raised
             self.executor.control(self.config.control_dt)
             x0, y0, _yaw = robot.true_pose()
             world.advance(self.config.control_dt, self._after_physics_step)
@@ -209,8 +238,14 @@ class AssistEnv(gym.Env):
             if was_asking and not person.is_asking_help:
                 self._events["request_ignored"] = True
                 self._requests_ignored += 1
+            if was_fallen and not person.is_fallen and not was_reported:
+                self._events["fall_ignored"] = True
+                self._falls_ignored += 1
             if action == Action.OFFER_HELP:
                 self._try_to_help()
+            elif action == Action.ALERT:
+                self._try_to_alert()
+            saw_fall = saw_fall or person.is_fallen
             distance = world.robot_person_distance()
             min_distance = min(min_distance, distance)
             close_time += distance < PERSONAL_SPACE
@@ -230,7 +265,9 @@ class AssistEnv(gym.Env):
         info["unwanted_offer"] = (action == Action.OFFER_HELP and not offered_while_asked
                                   and not self._events["help_delivered"])
         info["offer_out_of_reach"] = offered_while_asked and not self._events["help_delivered"]
-        reward = float(self.compute_reward(obs, int(action), info))
+        info["false_alarm"] = action == Action.ALERT and not saw_fall
+        info["alert_unverified"] = action == Action.ALERT and person.is_fallen and not person.alert_raised
+        reward = float(self.reward_function(obs, int(action), info))
         truncated = self._steps >= self._max_steps
         if self.render_mode == "human" and self._viewer is not None:
             self._show_overlay(info, reward)
@@ -245,6 +282,8 @@ class AssistEnv(gym.Env):
         self._last_contact_time = -np.inf
         self._help_delivered_count = 0
         self._requests_ignored = 0
+        self._falls_alerted = 0
+        self._falls_ignored = 0
         self._request_started: float | None = None
         self._events: dict[str, bool] = {}
 
@@ -259,6 +298,15 @@ class AssistEnv(gym.Env):
             self._help_delivered_count += 1
             world.robot.set_expression("happy")
 
+    def _try_to_alert(self) -> None:
+        """Report a fall, if the robot can see the fallen person."""
+        world = self.world
+        if not world.person.is_fallen or world.robot_person_distance() > ALERT_VERIFY_DISTANCE:
+            return
+        if line_of_sight(world) and world.person.receive_alert():
+            self._events["alert_raised"] = True
+            self._falls_alerted += 1
+
     def _update_waiting_time(self) -> None:
         if not self.world.person.is_asking_help:
             self._request_started = None
@@ -269,8 +317,8 @@ class AssistEnv(gym.Env):
         if self.world.robot.bumper_pressed():
             self._events["collision"] = True
             data = self.world.data
-            pair = {self._hull_id, self._person_geom_id}
-            if any({int(c.geom1), int(c.geom2)} == pair for c in data.contact):
+            pairs = [{self._hull_id, g} for g in self.world.person.collision_geom_ids]
+            if any({int(c.geom1), int(c.geom2)} in pairs for c in data.contact):
                 self._events["collision_with_person"] = True
             if self.world.time - self._last_contact_time > COLLISION_DEBOUNCE_S:
                 self._events["new_collision"] = True
@@ -288,15 +336,20 @@ class AssistEnv(gym.Env):
         distance, bearing = goal_polar(world.robot, (px, py))
         activity = np.zeros(len(PersonState))
         activity[world.person.state] = 1.0
+        person = world.person
+        waiting = person.time_in_state if person.is_asking_help or person.is_fallen else 0.0
         history = np.zeros((HISTORY_LENGTH, NUM_ACTIONS))
         for i, past in enumerate(self._history):
             history[i, past] = 1.0
         obs = np.concatenate([
-            [x / 5.0, y / 4.0, np.cos(yaw), np.sin(yaw)],
-            [px / 5.0, py / 4.0],
-            [min(distance / 10.0, 1.0), np.cos(bearing), np.sin(bearing)],
+            [x / 6.5, y / 5.5, np.cos(yaw), np.sin(yaw)],
+            [px / 6.5, py / 5.5],
+            person.velocity / _VELOCITY_SCALE,
+            [min(distance / 15.0, 1.0), np.cos(bearing), np.sin(bearing)],
             activity,
-            [float(world.person.is_asking_help)],
+            [float(person.is_asking_help)],
+            [min(waiting / _WAITING_SCALE, 1.0)],
+            [float(person.is_fallen and person.alert_raised)],
             [world.robot.read_lidar().min() / LIDAR_RANGE],
             history.ravel(),
         ])
@@ -318,6 +371,17 @@ class AssistEnv(gym.Env):
             "previous_distance_to_person": float(previous_distance),
             "person_state": int(person.state),
             "person_asking_help": bool(person.is_asking_help),
+            "person_fallen": bool(person.is_fallen),
+            "alert_raised": events.get("alert_raised", False),
+            "alert_active": bool(person.is_fallen and person.alert_raised),
+            "false_alarm": False,
+            "alert_unverified": False,
+            "fall_waiting_time": float(person.time_in_state
+                                       if person.is_fallen and not person.alert_raised else 0.0),
+            "fall_ignored": events.get("fall_ignored", False),
+            "falls": person.falls,
+            "falls_alerted_count": self._falls_alerted,
+            "falls_ignored_count": self._falls_ignored,
             "distance_to_person": world.robot_person_distance(),
             "line_of_sight": bool(line_of_sight(world)),
             "min_distance_to_person": float(min_distance),
@@ -363,7 +427,7 @@ class AssistEnv(gym.Env):
             self._viewer = mujoco_viewer.launch_passive(self.world.model, self.world.data)
             with self._viewer.lock():
                 self._viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = 0
-                self._viewer.cam.distance, self._viewer.cam.azimuth = 13.0, 90.0
+                self._viewer.cam.distance, self._viewer.cam.azimuth = 17.0, 90.0
                 self._viewer.cam.elevation = -65.0
             self._next_frame_time = time.perf_counter()
         if not self._viewer.is_running():

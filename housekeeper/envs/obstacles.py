@@ -16,17 +16,16 @@ from housekeeper.envs.navigation import OccupancyGrid, Point, clearance_map
 NUM_OBSTACLES = 6
 # Room interiors (x_min, x_max, y_min, y_max)
 ROOMS = {
-    "living_room": (-4.9, 0.9, 0.85, 3.9),
-    "bedroom": (1.1, 4.9, 0.85, 3.9),
-    "hall": (-3.4, 4.4, -0.65, 0.65),
-    "kitchen": (-4.9, 0.9, -3.9, -0.85),
-    "bathroom": (1.1, 4.9, -3.9, -0.85),
+    "living_room": (-6.4, 1.4, 1.3, 5.4),
+    "bedroom": (1.6, 6.4, 1.3, 5.4),
+    "hall": (-4.9, 5.9, -1.1, 1.1),
+    "kitchen": (-6.4, 6.4, -5.4, -1.3),
 }
-DOORWAYS: tuple[Point, ...] = ((-0.5, 0.75), (1.9, 0.75), (-1.0, -0.75), (1.9, -0.75))
+DOORWAYS: tuple[Point, ...] = ((-0.5, 1.2), (3.1, 1.2), (-1.0, -1.2), (3.0, -1.2))
 
-DOORWAY_CLEARANCE = 0.75   # m, from obstacle centre to doorway centre
+DOORWAY_CLEARANCE = 1.25   # m, from obstacle centre to doorway centre
 KEEP_OUT_RADIUS = 0.75     # m, around spots, dock, robot and person
-SPACING = 0.65             # m, between obstacle centres
+SPACING = 0.90             # m, between obstacle centres
 MAX_LAYOUT_ATTEMPTS = 50
 
 

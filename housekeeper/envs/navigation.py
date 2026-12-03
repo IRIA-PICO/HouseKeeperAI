@@ -17,7 +17,7 @@ import mujoco
 import numpy as np
 
 ENVIRONMENT_BIT = 2
-HOUSE_BOUNDS = (-5.0, 5.0, -4.0, 4.0)  # x_min, x_max, y_min, y_max
+HOUSE_BOUNDS = (-6.5, 6.5, -5.5, 5.5)  # x_min, x_max, y_min, y_max
 RESOLUTION = 0.1                       # m per cell
 # A geom blocks the way only if it overlaps this height range (robot hull height).
 MIN_HEIGHT, MAX_HEIGHT = 0.03, 1.12

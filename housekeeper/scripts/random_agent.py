@@ -38,12 +38,14 @@ def run_assist_episode(env, args) -> int:
         obs, reward, _, truncated, info = env.step(action)
         total_reward += reward
         if not args.no_render:
-            note = "  <- help delivered!" if info["help_delivered"] else ""
+            note = ("  <- help delivered!" if info["help_delivered"] else
+                    "  <- fall reported!" if info["alert_raised"] else "")
             print(f"  t={info['elapsed_time']:3.0f}s  {info['action_name']:<11} "
                   f"person={PersonState(info['person_state']).name:<13} "
                   f"distance={info['distance_to_person']:.2f} m{note}")
     print(f"  -> help {info['help_delivered_count']}/{info['help_requests']} requests, "
-          f"{info['requests_ignored']} ignored, {info['collisions']} collisions, "
+          f"{info['requests_ignored']} ignored, falls reported "
+          f"{info['falls_alerted_count']}/{info['falls']}, {info['collisions']} collisions, "
           f"total reward {total_reward:.1f}")
     return info["steps"]
 

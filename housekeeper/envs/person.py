@@ -8,6 +8,9 @@ States and transitions (durations are random, see PersonConfig):
     SOLO_ACTIVITY  --> WALKING | ASKING_HELP
     ASKING_HELP    --> RESTING | WALKING (after a while, or when help is received)
 
+    any state except ASKING_HELP --> FALLEN (rare, mostly while walking)
+    FALLEN         --> RESTING (soon after an alert is raised; otherwise much later)
+
 All randomness comes from the numpy Generator passed to reset(), so an episode is
 reproducible from its seed (needed to compare behaviours in RLHF clips).
 
@@ -17,7 +20,7 @@ armchair or bed.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import IntEnum
 
 import mujoco
@@ -34,6 +37,7 @@ class PersonState(IntEnum):
     WALKING = 1
     ASKING_HELP = 2
     SOLO_ACTIVITY = 3
+    FALLEN = 4
 
 
 @dataclass(frozen=True)
@@ -52,15 +56,15 @@ class Spot:
 
 
 SPOTS: tuple[Spot, ...] = (
-    Spot("sofa",            -3.35,  2.65, -np.pi / 2, PersonState.RESTING),
-    Spot("armchair",        -3.50,  2.35,  0.0,       PersonState.RESTING),
-    Spot("bed",              2.15,  2.60,  np.pi,     PersonState.RESTING),
-    Spot("kitchen_counter", -3.90, -2.95, -np.pi / 2, PersonState.SOLO_ACTIVITY),
-    Spot("fridge",          -0.80, -2.90, -np.pi / 2, PersonState.SOLO_ACTIVITY),
-    Spot("bathroom_sink",    1.95, -2.30,  np.pi,     PersonState.SOLO_ACTIVITY),
-    Spot("bookshelf",       -4.25,  1.35,  np.pi,     PersonState.SOLO_ACTIVITY),
-    Spot("window",          -0.30,  3.45,  np.pi / 2, PersonState.SOLO_ACTIVITY),
-    Spot("wardrobe",         3.95,  1.35,  0.0,       PersonState.SOLO_ACTIVITY),
+    Spot("sofa",            -4.25,  4.15, -np.pi / 2, PersonState.RESTING),
+    Spot("armchair",        -5.00,  3.55,  0.0,       PersonState.RESTING),
+    Spot("bed",              3.00,  4.10,  np.pi,     PersonState.RESTING),
+    Spot("kitchen_counter", -5.40, -4.40, -np.pi / 2, PersonState.SOLO_ACTIVITY),
+    Spot("fridge",          -2.30, -4.40, -np.pi / 2, PersonState.SOLO_ACTIVITY),
+    Spot("dining_table",     4.40, -3.20,  np.pi,     PersonState.SOLO_ACTIVITY),
+    Spot("bookshelf",       -5.70,  1.85,  np.pi,     PersonState.SOLO_ACTIVITY),
+    Spot("window",           0.00,  4.95,  np.pi / 2, PersonState.SOLO_ACTIVITY),
+    Spot("wardrobe",         5.45,  2.05,  0.0,       PersonState.SOLO_ACTIVITY),
 )
 
 
@@ -70,20 +74,30 @@ class PersonConfig:
 
     resting_duration: tuple[float, float] = (6.0, 15.0)
     activity_duration: tuple[float, float] = (6.0, 15.0)
-    # Long enough for the robot to cross the house (about 20 s from the dock to the
-    # farthest spot); with shorter requests helping is usually impossible.
-    help_duration: tuple[float, float] = (20.0, 30.0)
-    walking_timeout: float = 40.0
+    # Long enough for the robot to cross the house (up to about 30 s from the dock to
+    # the farthest spot); with shorter requests helping is usually impossible.
+    help_duration: tuple[float, float] = (30.0, 40.0)
+    walking_timeout: float = 50.0
     walking_speed: tuple[float, float] = (0.35, 0.50)   # m/s, drawn for each walk
     p_help_after_rest: float = 0.30
     p_help_after_activity: float = 0.25
     help_rate_while_walking: float = 0.01               # probability per second
     p_walk_after_help: float = 0.50                     # otherwise: rest where it is
+    # Falls
+    fall_rate_walking: float = 0.006                    # probability per second
+    fall_rate_standing: float = 0.001                   # while resting or doing an activity
+    fallen_duration: tuple[float, float] = (45.0, 60.0)  # if nobody raises an alert
+    alert_response_time: tuple[float, float] = (5.0, 10.0)  # from the alert to recovery
     yield_distance: float = 0.65                        # stop if the robot is this close ahead
 
 
 NORMAL_COLOR = (0.55, 0.35, 0.55, 1.0)
 HELP_COLOR = (1.00, 0.45, 0.05, 1.0)
+FALLEN_COLOR = (0.90, 0.08, 0.08, 1.0)
+LYING_HALF_LENGTH = 0.6      # m, half length of the lying collision capsule axis
+_LYING_OFFSET = -0.85        # m, shifts the tilted figure so that it is centred
+_LYING_HEIGHT = 0.2          # m
+_STANDING_BITS, _LYING_BIT = 2, 8
 _CLOTHES_GEOMS = ("person_torso", "person_arm_l", "person_arm_r")
 _WAYPOINT_TOLERANCE = 0.12   # m
 _GOAL_TOLERANCE = 0.10       # m
@@ -109,6 +123,14 @@ class Person:
         self._ctrl = [model.actuator(f"person_{n}").id for n in ("vx", "vy", "wz")]
         self._clothes_ids = [model.geom(n).id for n in _CLOTHES_GEOMS]
         self._icon_material = model.material("mat_help_icon").id
+        self._standing_geom = model.geom("person_collision").id
+        self._lying_geom = model.geom("person_lying").id
+        self.collision_geom_ids = (self._standing_geom, self._lying_geom)
+        self._visual_body = model.body("person_visual").id
+        # MuJoCo skips the offset of bodies compiled at the identity pose; we move this one.
+        model.body_sameframe[self._visual_body] = 0
+        self.falls = 0
+        self.alert_raised = False       # True once an alert has been raised for this fall
 
         self.rng = np.random.default_rng()
         self.grid: OccupancyGrid | None = None
@@ -136,6 +158,24 @@ class Person:
     @property
     def is_asking_help(self) -> bool:
         return self.state == PersonState.ASKING_HELP
+
+    @property
+    def is_fallen(self) -> bool:
+        return self.state == PersonState.FALLEN
+
+    @property
+    def velocity(self) -> np.ndarray:
+        """(vx, vy) in the world frame [m/s]."""
+        return np.array([self.data.qvel[self._qvel[0]], self.data.qvel[self._qvel[1]]])
+
+    def occupied_circles(self, radius: float = 0.25) -> list[tuple[float, float, float]]:
+        """Circles (x, y, r) covering the floor taken by the person, for path planning."""
+        x, y = self.position
+        if not self.is_fallen:
+            return [(float(x), float(y), radius)]
+        axis = np.array([np.cos(self.yaw), np.sin(self.yaw)])
+        return [(float(x + t * axis[0]), float(y + t * axis[1]), 0.22)
+                for t in np.linspace(-LYING_HALF_LENGTH, LYING_HALF_LENGTH, 5)]
 
     def upcoming_path(self, length: float = 2.5, spacing: float = 0.1) -> np.ndarray:
         """Points (N, 2) along the next `length` metres the person is going to walk.
@@ -173,6 +213,8 @@ class Person:
         self.data.ctrl[self._ctrl] = 0.0
         self.spot, self.destination, self.path = spot, None, []
         self.help_requests = 0
+        self.falls = 0
+        self.alert_raised = False
         self.blocked_by_robot = False
         self.walks_abandoned = 0
         self._enter(spot.kind)
@@ -203,6 +245,18 @@ class Person:
         self._leave_help()
         return True
 
+    def receive_alert(self) -> bool:
+        """The caller raises an alarm: someone will come to help a fallen person.
+
+        Returns True only for the first alert of a fall. The caller is responsible
+        for checking that the robot could actually see the person.
+        """
+        if not self.is_fallen or self.alert_raised:
+            return False
+        self.alert_raised = True
+        self.state_duration = self.time_in_state + self.rng.uniform(*self.config.alert_response_time)
+        return True
+
     def update(self, dt: float, robot_xy: tuple[float, float] | None = None) -> None:
         """Advance the state machine by dt seconds and set the velocity commands."""
         self.time_in_state += dt
@@ -210,7 +264,9 @@ class Person:
         yaw_target = None
         self.blocked_by_robot = False
 
-        if self.state == PersonState.WALKING:
+        if self._falls_now(dt):
+            self._enter(PersonState.FALLEN)
+        elif self.state == PersonState.WALKING:
             if self.rng.random() < self.config.help_rate_while_walking * dt:
                 self._enter(PersonState.ASKING_HELP)
             else:
@@ -231,11 +287,56 @@ class Person:
     # ------------------------------------------------------------------ #
     #  State transitions
     # ------------------------------------------------------------------ #
+    def _falls_now(self, dt: float) -> bool:
+        if self.state in (PersonState.FALLEN, PersonState.ASKING_HELP):
+            return False
+        rate = (self.config.fall_rate_walking if self.state == PersonState.WALKING
+                else self.config.fall_rate_standing)
+        return rate > 0 and self.rng.random() < rate * dt
+
+    def _turn_to_free_floor(self) -> None:
+        """Choose the fall direction with the most free floor along the lying body."""
+        offsets = np.linspace(-0.75, 0.75, 9)
+        best_yaw, best_score = self.yaw, -1.0
+        for yaw in self.yaw + np.arange(8) * np.pi / 4:
+            axis = np.array([np.cos(yaw), np.sin(yaw)])
+            free = sum(self.grid.is_free(tuple(self.position + t * axis)) for t in offsets)
+            score = free + 0.1 * np.cos(yaw - self.yaw)   # ties: fall forwards
+            if score > best_score:
+                best_yaw, best_score = yaw, score
+        self.data.qpos[self._qpos[2]] = wrap_angle(best_yaw)
+
+    def _set_posture(self, lying: bool) -> None:
+        """Switch collision volume, LiDAR visibility and appearance between poses."""
+        model = self.model
+        active, inactive = ((self._lying_geom, self._standing_geom) if lying
+                            else (self._standing_geom, self._lying_geom))
+        model.geom_contype[inactive] = model.geom_conaffinity[inactive] = 0
+        model.geom_rgba[inactive, 3] = 0.0                     # invisible to LiDAR rays
+        model.geom_contype[active] = _LYING_BIT if lying else _STANDING_BITS
+        model.geom_conaffinity[active] = 0 if lying else _STANDING_BITS
+        model.geom_rgba[active, 3] = 0.35
+        if lying:   # rotate 90 degrees about y: head towards +x
+            model.body_pos[self._visual_body] = (_LYING_OFFSET, 0.0, _LYING_HEIGHT)
+            model.body_quat[self._visual_body] = (np.cos(np.pi / 4), 0.0, np.sin(np.pi / 4), 0.0)
+        else:
+            model.body_pos[self._visual_body] = (0.0, 0.0, 0.0)
+            model.body_quat[self._visual_body] = (1.0, 0.0, 0.0, 0.0)
+
     def _enter(self, state: PersonState) -> None:
         cfg = self.config
         self.state = state
         self.time_in_state = 0.0
-        if state == PersonState.RESTING:
+        self.alert_raised = False
+        self._set_posture(lying=state == PersonState.FALLEN)
+        if state == PersonState.FALLEN:
+            self.state_duration = self.rng.uniform(*cfg.fallen_duration)
+            self.falls += 1
+            self.path, self.destination, self.spot = [], None, None
+            if self.grid is not None:
+                self._turn_to_free_floor()
+            self.data.qvel[self._qvel] = 0.0
+        elif state == PersonState.RESTING:
             self.state_duration = self.rng.uniform(*cfg.resting_duration)
         elif state == PersonState.SOLO_ACTIVITY:
             self.state_duration = self.rng.uniform(*cfg.activity_duration)
@@ -248,6 +349,9 @@ class Person:
         self._update_appearance()
 
     def _finish_stationary_state(self) -> None:
+        if self.state == PersonState.FALLEN:
+            self._enter(PersonState.RESTING)   # gets up
+            return
         if self.state == PersonState.ASKING_HELP:
             self._leave_help()
             return
@@ -350,9 +454,11 @@ class Person:
         self.data.ctrl[self._ctrl] = (velocity[0], velocity[1], yaw_rate)
 
     def _update_appearance(self) -> None:
-        asking = self.is_asking_help
+        color = (FALLEN_COLOR if self.is_fallen else
+                 HELP_COLOR if self.is_asking_help else NORMAL_COLOR)
         for gid in self._clothes_ids:
-            self.model.geom_rgba[gid] = HELP_COLOR if asking else NORMAL_COLOR
-        # Blinking red marker above the head while asking for help.
-        blink_on = asking and (self.time_in_state % 0.8) < 0.55
+            self.model.geom_rgba[gid] = color
+        # Blinking red marker above the head while asking for help or fallen.
+        urgent = self.is_asking_help or self.is_fallen
+        blink_on = urgent and (self.time_in_state % 0.8) < 0.55
         self.model.mat_rgba[self._icon_material, 3] = 1.0 if blink_on else 0.0

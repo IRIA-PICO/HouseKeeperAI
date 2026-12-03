@@ -46,7 +46,7 @@ def test_observation_stays_inside_the_space(env):
     for _ in range(150):
         obs, reward, terminated, truncated, _ = env.step(env.action_space.sample())
         assert env.observation_space.contains(obs)
-        assert reward == 0.0  # compute_reward() is intentionally empty
+        assert np.isfinite(reward)
         if terminated or truncated:
             obs, _ = env.reset()
 
@@ -116,7 +116,7 @@ def test_time_limit_truncates():
 def test_collision_is_reported_and_can_terminate():
     environment = NavEnv(terminate_on_collision=True, include_person=False, num_obstacles=0)
     # Facing the north wall of the hall from 35 cm away.
-    environment.reset(seed=0, options={"start": (0.3, 0.05, np.pi / 2), "goal": (3.0, 0.0)})
+    environment.reset(seed=0, options={"start": (1.3, 0.2, np.pi / 2), "goal": (3.0, 0.0)})
     for _ in range(60):
         obs, _, terminated, truncated, info = environment.step(np.array([0.8, 0.0], np.float32))
         if terminated or truncated:
@@ -129,7 +129,7 @@ def test_collision_is_reported_and_can_terminate():
 
 def test_pushing_against_a_wall_is_one_collision():
     environment = NavEnv(include_person=False, num_obstacles=0)
-    environment.reset(seed=0, options={"start": (0.3, 0.05, np.pi / 2), "goal": (3.0, 0.0)})
+    environment.reset(seed=0, options={"start": (1.3, 0.2, np.pi / 2), "goal": (3.0, 0.0)})
     contact_steps = new_events = 0
     for _ in range(80):
         *_, info = environment.step(np.array([0.8, 0.0], np.float32))

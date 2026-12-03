@@ -1,7 +1,4 @@
 """Tests for the high-level environment HK01Assist-v0.
-
-Run from the HouseKeeperAI folder:
-    python -m pytest housekeeper/tests -v
 """
 
 from __future__ import annotations
@@ -22,7 +19,7 @@ from housekeeper.robot.hk01 import ACTION_COLORS
 
 # A person who stays put, to test the robot behaviours on their own.
 STILL = PersonConfig(resting_duration=(1e6, 1e6), activity_duration=(1e6, 1e6),
-                     help_duration=(1e6, 1e6))
+                     help_duration=(1e6, 1e6), fall_rate_walking=0.0, fall_rate_standing=0.0)
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +62,7 @@ def test_spaces_and_episode_length():
         obs, reward, terminated, truncated, info = environment.step(environment.action_space.sample())
         steps += 1
         assert environment.observation_space.contains(obs)
-        assert reward == 0.0 and not terminated  # compute_reward() is intentionally empty
+        assert reward == pytest.approx(sum(info["reward_terms"].values())) and not terminated
     assert steps == 60
     assert info["elapsed_time"] == 60 and environment.world.time == pytest.approx(60.0)
     environment.close()
@@ -87,10 +84,10 @@ def test_same_seed_same_episode():
 
 def test_observation_content(env):
     obs, info = env.reset(seed=1, options={"person_spot": "sofa"})
-    assert obs[OBS_SLICES["activity"]].tolist() == [1, 0, 0, 0]
+    assert obs[OBS_SLICES["activity"]].tolist() == [1, 0, 0, 0, 0]
     assert obs[OBS_SLICES["help_request"]][0] == 0
     assert obs[OBS_SLICES["last_actions"]].sum() == 0
-    np.testing.assert_allclose(obs[OBS_SLICES["person_position"]], env.world.person.position / (5, 4), atol=1e-5)
+    np.testing.assert_allclose(obs[OBS_SLICES["person_position"]], env.world.person.position / (6.5, 5.5), atol=1e-5)
 
     env.step(Action.WAIT)
     obs, *_ = env.step(Action.ALERT)
@@ -99,14 +96,14 @@ def test_observation_content(env):
     assert history[2].sum() == 0
 
     obs, info = env.reset(seed=1, options={"person_state": PersonState.ASKING_HELP})
-    assert obs[OBS_SLICES["activity"]].tolist() == [0, 0, 1, 0]
+    assert obs[OBS_SLICES["activity"]].tolist() == [0, 0, 1, 0, 0]
     assert obs[OBS_SLICES["help_request"]][0] == 1 and info["person_asking_help"]
 
 
 # --------------------------------------------------------------------------- #
 #  The 7 behaviours
 # --------------------------------------------------------------------------- #
-@pytest.mark.parametrize("spot", ["sofa", "armchair", "kitchen_counter", "bathroom_sink", "window"])
+@pytest.mark.parametrize("spot", ["sofa", "armchair", "kitchen_counter", "dining_table", "window"])
 def test_approach_reaches_the_person(env, spot):
     env.reset(seed=2, options={"person_spot": spot})
     info = repeat(env, Action.APPROACH, 40, until=close_to_person)
@@ -133,7 +130,7 @@ def test_move_away_creates_distance(env, spot):
 
 
 def test_return_home(env):
-    env.reset(seed=0, options={"person_spot": "bathroom_sink"})
+    env.reset(seed=0, options={"person_spot": "dining_table"})
     repeat(env, Action.APPROACH, 25)
     assert env.step(Action.WAIT)[4]["distance_to_home"] > 2.0
     info = repeat(env, Action.RETURN_HOME, 45, until=lambda i: i["at_home"])
@@ -189,7 +186,7 @@ def test_offer_without_request_is_unwanted(env):
 def test_no_help_through_walls(env):
     """Robot in the hall, person in the living room right behind the wall."""
     env.reset(seed=0, options={"person_spot": "bookshelf", "person_state": PersonState.ASKING_HELP,
-                               "robot_pose": (-4.1, 0.35, np.pi / 2)})
+                               "robot_pose": (-5.7, 0.75, np.pi / 2)})
     *_, info = env.step(Action.OFFER_HELP)
     assert info["distance_to_person"] < 1.3, "test setup: robot should be within help distance"
     assert not info["line_of_sight"] and not info["help_delivered"]
@@ -241,7 +238,8 @@ def test_frame_hook_and_rgb_array():
 @pytest.mark.parametrize("action", [Action.APPROACH, Action.FOLLOW])
 def test_robot_does_not_block_a_walking_person(action):
     walking_only = PersonConfig(help_rate_while_walking=0.0, p_help_after_rest=0.0,
-                                p_help_after_activity=0.0)
+                                p_help_after_activity=0.0, fall_rate_walking=0.0,
+                                fall_rate_standing=0.0)
     environment = AssistEnv(person_config=walking_only)
     walking = blocked = 0
 
@@ -261,4 +259,31 @@ def test_robot_does_not_block_a_walking_person(action):
     assert walking > 300, "test setup: the person should walk a lot"
     assert blocked / walking < 0.08, f"person blocked {blocked / walking:.0%} of the walking time"
     assert abandoned <= 1
+    environment.close()
+
+
+def test_robot_gets_out_of_the_way_after_helping():
+    """Help, then WAIT right next to the person: they must still be able to leave."""
+    from housekeeper.scripts.demo import choose_action
+
+    environment = AssistEnv(person_config=PersonConfig(fall_rate_walking=0.0, fall_rate_standing=0.0))
+    walking = blocked = abandoned = 0
+
+    def watch():
+        nonlocal walking, blocked
+        person = environment.world.person
+        if person.state == PersonState.WALKING:
+            walking += 1
+            blocked += person.blocked_by_robot
+
+    environment.frame_hook = watch
+    for spot in ("armchair", "kitchen_counter", "bookshelf", "wardrobe"):
+        _, info = environment.reset(seed=3, options={"person_spot": spot,
+                                                     "person_state": PersonState.ASKING_HELP})
+        for _ in range(55):
+            *_, info = environment.step(choose_action(info))
+        abandoned += environment.world.person.walks_abandoned
+    assert walking > 100, "test setup: the person should walk after being helped"
+    assert blocked / walking < 0.10, f"person blocked {blocked / walking:.0%} of the walking time"
+    assert abandoned == 0
     environment.close()

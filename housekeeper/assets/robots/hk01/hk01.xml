@@ -15,6 +15,7 @@
       bit 1 (value 1): floor            -> touched only by wheels and casters
       bit 2 (value 2): environment      -> walls, furniture, obstacles, person
       bit 3 (value 4): robot hull       -> touches the environment, never the floor
+      bit 4 (value 8): fallen person    -> collides with the robot hull only
   All decorative geoms have contype=conaffinity=0 and are massless (each body
   declares an explicit <inertial>), so appearance never changes the physics.
 
@@ -76,7 +77,7 @@
       <!-- ---------- Collision geometry ---------- -->
       <!-- Hull: one cylinder enclosing the whole robot (wheels and head included) -->
       <geom name="hk01_hull" class="hk01_collision" type="cylinder" pos="0 0 0.575" size="0.25 0.545"
-            contype="4" conaffinity="2" condim="3" friction="0.2 0.005 0.0001"/>
+            contype="4" conaffinity="10" condim="3" friction="0.2 0.005 0.0001"/>
       <!-- Passive casters (front/back): frictionless spheres, they only support weight -->
       <geom name="hk01_caster_front" class="hk01_collision" type="sphere" pos="0.15 0 0.03" size="0.03"
             contype="1" conaffinity="0" condim="1" friction="0 0 0"/>
