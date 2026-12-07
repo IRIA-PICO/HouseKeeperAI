@@ -10,13 +10,9 @@ __pycache__/
 .ipynb_checkpoints/
 
 # --- Salidas de entrenamiento (se generan al entrenar) ---
-logs/
-checkpoints/
 runs/
-models/
 
 # --- Modelos entrenados y archivos pesados ---
-*.zip
 *.pt
 *.pth
 *.ckpt
