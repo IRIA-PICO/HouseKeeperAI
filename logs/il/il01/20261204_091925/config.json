@@ -1,0 +1,21 @@
+{
+  "run": "il01",
+  "resume": "True",
+  "expert": "models/ppo_curriculum/ppo01/latest.zip",
+  "timesteps": "500000",
+  "round_steps": "20000",
+  "beta_decay": "0.7",
+  "epochs": "4",
+  "batch_size": "256",
+  "lr": "0.001",
+  "class_weight_power": "0.5",
+  "n_envs": "8",
+  "seed": "0",
+  "checkpoint_every": "100000",
+  "nav_model": "None",
+  "out": ".",
+  "eval": "False",
+  "episodes": "50",
+  "stage": "None",
+  "render": "False"
+}
