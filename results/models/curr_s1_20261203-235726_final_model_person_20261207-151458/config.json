@@ -1,0 +1,40 @@
+{
+  "policy": "curr_s1_20261203-235726_final_model",
+  "episodes": 200,
+  "first_seed": 25000,
+  "env": {
+    "include_person": true,
+    "num_obstacles": null
+  },
+  "nav_config": {
+    "control_dt": 0.1,
+    "max_episode_time": 30.0,
+    "goal_radius": 0.25,
+    "goal_distance": [
+      1.0,
+      3.5
+    ],
+    "max_detour": 1.4,
+    "num_obstacles": null,
+    "include_person": true,
+    "terminate_on_collision": false,
+    "min_person_distance_at_start": 0.9
+  },
+  "reward_weights": {
+    "progress": 2.0,
+    "success": 10.0,
+    "new_collision": -2.0,
+    "contact": -0.1,
+    "person_collision": -3.0,
+    "proximity": -0.05,
+    "proximity_distance": 0.15,
+    "smoothness": -0.01,
+    "time": -0.01
+  },
+  "model": {
+    "path": "C:\\Users\\iria.pico\\OneDrive - Universidad de Deusto\\Documentos\\RL\\PROYECTO_FINAL\\HouseKeeperAI\\runs\\curr_s1_20261203-235726\\final_model.zip",
+    "algo": "ppo",
+    "vecnormalize": null,
+    "deterministic": true
+  }
+}
