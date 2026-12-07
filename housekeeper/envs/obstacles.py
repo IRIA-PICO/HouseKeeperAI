@@ -46,6 +46,22 @@ class ObstacleManager:
     def positions(self) -> list[Point]:
         return list(self.active.values())
 
+    @property
+    def radii(self) -> list[float]:
+        """Footprint radius [m] of each obstacle (circle that contains it at any yaw)."""
+        return list(self._radii)
+
+    def place(self, index: int, x: float, y: float, yaw: float = 0.0) -> None:
+        """Put obstacle `index` at (x, y). Call mujoco.mj_forward afterwards.
+
+        Used by the curriculum to build specific situations; randomize() is the
+        normal way to lay out the house.
+        """
+        mocap_id = self._mocap_ids[index]
+        self.data.mocap_pos[mocap_id] = (x, y, 0.0)
+        self.data.mocap_quat[mocap_id] = (np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2))
+        self.active[index] = (float(x), float(y))
+
     def clear(self) -> None:
         """Hide every obstacle (parked below the ground, outside the house)."""
         for i, mocap_id in enumerate(self._mocap_ids):

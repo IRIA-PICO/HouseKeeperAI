@@ -1,0 +1,30 @@
+{
+  "episodes": 200,
+  "first_seed": 25000,
+  "collisions_counted_by_env": 56,
+  "collisions_recorded_here": 56,
+  "collision_rate": 0.235,
+  "by_category": {
+    "wall": 31,
+    "furniture": 14,
+    "obstacle": 11
+  },
+  "by_visibility": {
+    "on_beam": 52,
+    "between_beams": 4
+  },
+  "by_side": {
+    "front": 35,
+    "side": 21
+  },
+  "median_speed_at_hit": 0.4133865703869217,
+  "median_beam_reading_1s_before": 0.015557549632782577,
+  "by_category_and_visibility": {
+    "wall/on_beam": 29,
+    "furniture/on_beam": 13,
+    "obstacle/on_beam": 10,
+    "wall/between_beams": 2,
+    "obstacle/between_beams": 1,
+    "furniture/between_beams": 1
+  }
+}

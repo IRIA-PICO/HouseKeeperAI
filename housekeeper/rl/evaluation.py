@@ -17,7 +17,14 @@ Metrics of one episode (see run_episode):
     distance_travelled   m, path actually driven by the robot
     time_to_goal         s, only for successful episodes (NaN otherwise)
     initial_path_length  m, shortest A* path from the start to the goal
+    line_blocked         the straight line start -> goal crosses a wall, furniture or
+                         an obstacle at the start (the robot has to go around)
+    mean_speed           m/s, distance_travelled / episode time (low = hesitant or stuck)
     reward_<term>        sum of each reward term, to see which one dominates
+
+Summary metrics (see summarize) include the collision-free success rate (goal
+reached without touching anything) and the same metrics restricted to the
+episodes with a blocked straight line, the ones where avoiding matters.
 """
 
 from __future__ import annotations
@@ -40,6 +47,7 @@ def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
     obs, info = env.reset(seed=seed, options=options)
     policy.reset(env, seed=seed)
     position = np.array(info["robot_pose"][:2])
+    blocked = line_blocked(env, position)
     total_reward, distance, person_collisions = 0.0, 0.0, 0
     term_sums: dict[str, float] = defaultdict(float)
     terminated = truncated = False
@@ -66,8 +74,15 @@ def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
         "distance_travelled": distance,
         "time_to_goal": info["elapsed_time"] if success else math.nan,
         "initial_path_length": info["initial_path_length"],
+        "line_blocked": blocked,
+        "mean_speed": distance / max(info["elapsed_time"], 1e-9),
         **{f"reward_{name}": value for name, value in term_sums.items()},
     }
+
+
+def line_blocked(env, start) -> bool:
+    """True if the straight line start -> goal is not free right after reset."""
+    return not env.world.robot_grid.line_is_free(start, env.goal)
 
 
 def evaluate(env, policy, episodes: int, first_seed: int = 0, verbose: bool = False) -> list[dict]:
@@ -90,14 +105,26 @@ def summarize(results: list[dict]) -> dict:
         return np.array([r[key] for r in results], dtype=float)
 
     successes = column("success").astype(bool)
+    collided = column("collided").astype(bool)
     summary = {
         "episodes": len(results),
         "success_rate": float(successes.mean()),
-        "collision_rate": float(column("collided").mean()),
+        "collision_free_success_rate": float((successes & ~collided).mean()),
+        "collision_rate": float(collided.mean()),
+        "person_collision_rate": float((column("person_collisions") > 0).mean()),
         "collisions_per_episode": float(column("collisions").mean()),
         "person_collisions_per_episode": float(column("person_collisions").mean()),
     }
-    for key in ("episode_reward", "episode_length", "distance_travelled"):
+    if "line_blocked" in results[0]:
+        blocked = column("line_blocked").astype(bool)
+        summary["blocked_episodes"] = int(blocked.sum())
+        if blocked.any():
+            summary["blocked_success_rate"] = float(successes[blocked].mean())
+            summary["blocked_collision_free_success_rate"] = float((successes & ~collided)[blocked].mean())
+            summary["blocked_collision_rate"] = float(collided[blocked].mean())
+    for key in ("episode_reward", "episode_length", "distance_travelled", "mean_speed"):
+        if key not in results[0]:
+            continue
         summary[f"{key}_mean"] = float(column(key).mean())
         summary[f"{key}_std"] = float(column(key).std())
     times = column("time_to_goal")[successes]
@@ -110,26 +137,36 @@ def summarize(results: list[dict]) -> dict:
 
 def format_summary(name: str, summary: dict) -> str:
     """A short human-readable table."""
-    return "\n".join([
+    lines = [
         f"== {name} ({summary['episodes']} episodes)",
         f"   success rate        {100 * summary['success_rate']:6.1f} %",
+        f"   collision-free succ {100 * summary['collision_free_success_rate']:6.1f} %",
         f"   collision rate      {100 * summary['collision_rate']:6.1f} %   "
         f"({summary['collisions_per_episode']:.2f} collisions/episode)",
+        f"   person collisions   {100 * summary['person_collision_rate']:6.1f} % of episodes",
         f"   episode reward      {summary['episode_reward_mean']:+7.2f} +- {summary['episode_reward_std']:.2f}",
         f"   episode length      {summary['episode_length_mean']:7.1f} +- {summary['episode_length_std']:.1f} steps",
         f"   distance travelled  {summary['distance_travelled_mean']:7.2f} +- {summary['distance_travelled_std']:.2f} m",
         f"   time to goal        {summary['time_to_goal_mean']:7.2f} +- {summary['time_to_goal_std']:.2f} s "
         f"(successful episodes)",
-    ])
+    ]
+    if "mean_speed_mean" in summary:
+        lines.append(f"   mean speed          {summary['mean_speed_mean']:7.2f} m/s")
+    if summary.get("blocked_episodes"):
+        lines.append(f"   blocked line ({summary['blocked_episodes']:3d})  success "
+                     f"{100 * summary['blocked_success_rate']:.1f} %, collision-free "
+                     f"{100 * summary['blocked_collision_free_success_rate']:.1f} %, collision "
+                     f"{100 * summary['blocked_collision_rate']:.1f} %")
+    return "\n".join(lines)
 
 
-def new_run_dir(category: str, name: str) -> Path:
-    """results/<category>/<name>_<date-time>/ : a new folder, never overwritten."""
+def new_run_dir(category: str, name: str, root: Path = RESULTS_DIR) -> Path:
+    """<root>/<category>/<name>_<date-time>/ : a new folder, never overwritten."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    path = RESULTS_DIR / category / f"{name}_{stamp}"
+    path = root / category / f"{name}_{stamp}"
     suffix = 1
     while path.exists():
-        path = RESULTS_DIR / category / f"{name}_{stamp}_{suffix}"
+        path = root / category / f"{name}_{stamp}_{suffix}"
         suffix += 1
     path.mkdir(parents=True)
     return path

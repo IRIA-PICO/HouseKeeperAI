@@ -1,0 +1,16 @@
+{
+  "episodes_per_level": {
+    "1": 20,
+    "2": 50,
+    "3": 50,
+    "4": 40,
+    "5": 40
+  },
+  "include_person": true,
+  "first_seed": 50000,
+  "seconds": 46.323827400105074,
+  "episodes": 200,
+  "transitions": 12793,
+  "expert_success_rate": 1.0,
+  "expert_collision_free_rate": 1.0
+}

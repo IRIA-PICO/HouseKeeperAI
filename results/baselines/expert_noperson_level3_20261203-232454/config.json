@@ -1,0 +1,35 @@
+{
+  "policy": "expert",
+  "episodes": 50,
+  "first_seed": 30000,
+  "env": {
+    "include_person": false,
+    "num_obstacles": null,
+    "level": 3
+  },
+  "nav_config": {
+    "control_dt": 0.1,
+    "max_episode_time": 30.0,
+    "goal_radius": 0.25,
+    "goal_distance": [
+      1.0,
+      3.5
+    ],
+    "max_detour": 1.4,
+    "num_obstacles": 0,
+    "include_person": false,
+    "terminate_on_collision": false,
+    "min_person_distance_at_start": 0.9
+  },
+  "reward_weights": {
+    "progress": 2.0,
+    "success": 10.0,
+    "new_collision": -2.0,
+    "contact": -0.1,
+    "person_collision": -3.0,
+    "proximity": -0.05,
+    "proximity_distance": 0.15,
+    "smoothness": -0.01,
+    "time": -0.01
+  }
+}

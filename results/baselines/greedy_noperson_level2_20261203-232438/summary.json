@@ -1,0 +1,23 @@
+{
+  "episodes": 50,
+  "success_rate": 0.0,
+  "collision_rate": 1.0,
+  "collisions_per_episode": 1.0,
+  "person_collisions_per_episode": 0.0,
+  "episode_reward_mean": -39.11630717180324,
+  "episode_reward_std": 4.616282422120493,
+  "episode_length_mean": 300.0,
+  "episode_length_std": 0.0,
+  "distance_travelled_mean": 0.9501674712242172,
+  "distance_travelled_std": 0.33266532139466576,
+  "time_to_goal_mean": NaN,
+  "time_to_goal_std": NaN,
+  "reward_contact_mean": -27.232000000000117,
+  "reward_new_collision_mean": -2.0,
+  "reward_person_collision_mean": 0.0,
+  "reward_progress_mean": 1.7427912602333697,
+  "reward_proximity_mean": -8.622314164316718,
+  "reward_smoothness_mean": -0.004784267719895989,
+  "reward_success_mean": 0.0,
+  "reward_time_mean": -2.9999999999999796
+}

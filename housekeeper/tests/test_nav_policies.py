@@ -64,3 +64,28 @@ def test_summary_and_saved_files(env, tmp_path):
     assert terms == pytest.approx(results[0]["episode_reward"])
     save_results(tmp_path, {"policy": "greedy"}, results, summary)
     assert {p.name for p in tmp_path.iterdir()} == {"config.json", "episodes.csv", "summary.json"}
+
+
+def test_a_saved_sb3_model_can_be_loaded_and_evaluated(env, tmp_path):
+    """An UNTRAINED PPO is enough to check loading, normalisation and the action shape."""
+    import pickle
+
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+    from housekeeper.rl.policies import ModelNavPolicy
+
+    venv = VecNormalize(DummyVecEnv([lambda: NavEnv(include_person=False)]))
+    PPO("MlpPolicy", venv, n_steps=64, device="cpu").save(tmp_path / "model.zip")
+    with open(tmp_path / "vecnormalize.pkl", "wb") as file:
+        pickle.dump(venv, file)   # what VecNormalize.save() writes
+    venv.close()
+
+    for normalizer in (None, tmp_path / "vecnormalize.pkl"):
+        policy = ModelNavPolicy(str(tmp_path / "model.zip"), "ppo", normalizer)
+        obs, _ = env.reset(seed=0)
+        policy.reset(env, seed=0)
+        for _ in range(5):
+            action = policy.act(obs, env)
+            assert action.shape == (2,) and env.action_space.contains(action)
+            obs, *_ = env.step(action)

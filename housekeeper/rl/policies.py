@@ -11,6 +11,8 @@ Policies:
     ExpertNavPolicy   A* path + ScriptedController (the hand-written baseline)
     GreedyNavPolicy   drive straight at the goal, ignore obstacles
     RandomNavPolicy   random actions, each one kept for a few steps
+    SB3NavPolicy      a Stable-Baselines3 model in memory
+    ModelNavPolicy    a trained Stable-Baselines3 model loaded from a .zip file
 """
 
 from __future__ import annotations
@@ -130,6 +132,57 @@ class RandomNavPolicy(NavPolicy):
                 self._action[0] = abs(self._action[0])
         self._steps += 1
         return self._action.copy()
+
+
+class SB3NavPolicy(NavPolicy):
+    """A Stable-Baselines3 model that is already in memory (e.g. while training).
+
+    It only uses the observation, like during training.
+    obs_normalizer: a VecNormalize object, if the model was trained with one.
+    """
+
+    name = "sb3"
+
+    def __init__(self, model, deterministic: bool = True, obs_normalizer=None):
+        self.model = model
+        self.deterministic = deterministic
+        self.obs_normalizer = obs_normalizer
+
+    def act(self, obs, env) -> np.ndarray:
+        if self.obs_normalizer is not None:
+            obs = self.obs_normalizer.normalize_obs(obs)
+        action, _ = self.model.predict(obs, deterministic=self.deterministic)
+        return np.asarray(action, dtype=np.float32).reshape(2)
+
+
+class ModelNavPolicy(SB3NavPolicy):
+    """A trained Stable-Baselines3 model (PPO or SAC) saved as a .zip file.
+
+    If the model was trained with VecNormalize, pass the saved statistics file
+    (vecnormalize.pkl) too: otherwise the network receives unnormalised inputs and
+    behaves badly. (Our training script does not use VecNormalize: the NavEnv
+    observation is already scaled to [-1, 1].)
+    """
+
+    name = "model"
+
+    def __init__(self, model_path: str, algorithm: str = "ppo",
+                 vecnormalize_path: str | None = None, deterministic: bool = True):
+        import pickle
+
+        import torch
+        from stable_baselines3 import PPO, SAC
+
+        torch.set_num_threads(1)   # a small MLP: do not steal CPU from a running training
+        algorithms = {"ppo": PPO, "sac": SAC}
+        if algorithm not in algorithms:
+            raise ValueError(f"Unknown algorithm {algorithm!r}, choose from {sorted(algorithms)}")
+        obs_normalizer = None
+        if vecnormalize_path:
+            with open(vecnormalize_path, "rb") as file:
+                obs_normalizer = pickle.load(file)
+        super().__init__(algorithms[algorithm].load(model_path, device="cpu"), deterministic, obs_normalizer)
+        self.name = f"model:{model_path}"
 
 
 POLICIES = {cls.name: cls for cls in (ExpertNavPolicy, GreedyNavPolicy, RandomNavPolicy)}
