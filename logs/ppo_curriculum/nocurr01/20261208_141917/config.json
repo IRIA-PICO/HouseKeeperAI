@@ -1,0 +1,61 @@
+{
+  "run": "nocurr01",
+  "resume": "False",
+  "timesteps": "500000",
+  "n_envs": "8",
+  "seed": "0",
+  "no_curriculum": "True",
+  "window": "100",
+  "threshold": "None",
+  "checkpoint_every": "100000",
+  "n_steps": "256",
+  "nav_model": "None",
+  "out": ".",
+  "eval": "False",
+  "episodes": "50",
+  "stage": "None",
+  "render": "False",
+  "stages": [
+    {
+      "name": "solo_peticiones",
+      "threshold": 0.7,
+      "falls": false,
+      "num_obstacles": 0,
+      "person": {
+        "fall_rate_walking": 0.0,
+        "fall_rate_standing": 0.0,
+        "p_help_after_rest": 0.7,
+        "p_help_after_activity": 0.6
+      }
+    },
+    {
+      "name": "peticiones_y_caidas",
+      "threshold": 0.7,
+      "falls": true,
+      "num_obstacles": 0,
+      "person": {
+        "p_help_after_rest": 0.5,
+        "p_help_after_activity": 0.4,
+        "fall_rate_walking": 0.02,
+        "fall_rate_standing": 0.005
+      }
+    },
+    {
+      "name": "con_obstaculos",
+      "threshold": 0.7,
+      "falls": true,
+      "num_obstacles": 3,
+      "person": {
+        "fall_rate_walking": 0.012,
+        "fall_rate_standing": 0.003
+      }
+    },
+    {
+      "name": "tarea_completa",
+      "threshold": 0.75,
+      "falls": true,
+      "num_obstacles": null,
+      "person": {}
+    }
+  ]
+}

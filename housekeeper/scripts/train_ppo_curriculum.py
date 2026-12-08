@@ -3,6 +3,7 @@
 Usage (from the HouseKeeperAI folder, with the .venv activated):
     python -m housekeeper.scripts.train_ppo_curriculum --run ppo01
     python -m housekeeper.scripts.train_ppo_curriculum --run ppo01 --resume   # continue
+    python -m housekeeper.scripts.train_ppo_curriculum --run nocurr01 --no-curriculum
     python -m housekeeper.scripts.train_ppo_curriculum --run ppo01 --eval --render --episodes 5
     tensorboard --logdir logs                                           # another terminal
 
@@ -119,6 +120,27 @@ def success_rates(episodes) -> tuple[float | None, float | None]:
             share("falls_alerted_count", "falls_ignored_count"))
 
 
+def final_rates(episodes) -> dict:
+    """Like success_rates, but what is still unattended when an episode ends also counts.
+
+    For evaluation only (the curriculum keeps using success_rates). Needs the LAST
+    info of each episode.
+    """
+    pending_help = [e["help_waiting_time"] for e in episodes if e["person_asking_help"]]
+    pending_falls = [e["fall_waiting_time"] for e in episodes
+                     if e["person_fallen"] and not e["alert_active"]]
+
+    def summary(good, bad, pending):
+        done = sum(e[good] for e in episodes)
+        total = done + sum(e[bad] for e in episodes) + len(pending)
+        return {"rate": done / total if total else None, "done": done, "total": total,
+                "pending": len(pending),
+                "pending_wait": float(np.mean(pending)) if pending else 0.0}
+
+    return {"help": summary("help_delivered_count", "requests_ignored", pending_help),
+            "falls": summary("falls_alerted_count", "falls_ignored_count", pending_falls)}
+
+
 class CurriculumCallback(BaseCallback):
     def __init__(self, stage: int, model_dir: Path, window: int, threshold: float | None,
                  checkpoint_every: int):
@@ -218,6 +240,13 @@ def evaluate(args, latest: Path) -> None:
     print(f"  peticiones atendidas: {'sin peticiones' if help_rate is None else f'{help_rate:.0%}'}")
     print(f"  caidas avisadas:      {'sin caidas' if fall_rate is None else f'{fall_rate:.0%}'}")
     print(f"  colisiones/episodio:  {np.mean([e['collisions'] for e in episodes]):.2f}")
+    print("  Contando lo que queda pendiente al acabar el episodio:")
+    for label, r in zip(("peticiones atendidas", "caidas avisadas"), final_rates(episodes).values()):
+        if r["rate"] is None:
+            print(f"    {label}: ninguna")
+        else:
+            print(f"    {label}: {r['rate']:.0%} ({r['done']}/{r['total']}), "
+                  f"pendientes {r['pending']} (espera media {r['pending_wait']:.1f} s)")
     print("  acciones: " + ", ".join(f"{name} {n / sum(actions.values()):.0%}"
                                      for name, n in actions.most_common()))
 
@@ -230,6 +259,8 @@ def parse_args() -> argparse.Namespace:
                         help="total decisions, including those before --resume")
     parser.add_argument("--n-envs", type=int, default=8, help="parallel environments")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--no-curriculum", action="store_true",
+                        help="train on the full task from the first step")
     parser.add_argument("--window", type=int, default=100, help="episodes to judge a stage")
     parser.add_argument("--threshold", type=float, default=None,
                         help="same threshold for all stages (default: per stage)")
@@ -258,7 +289,7 @@ def main() -> None:
     if not args.resume and latest.exists():
         raise SystemExit(f"La ejecucion '{args.run}' ya existe. Usa --resume o cambia --run.")
 
-    stage = 0
+    stage = len(STAGES) - 1 if args.no_curriculum else 0
     if args.resume:
         stage = json.loads((model_dir / "state.json").read_text(encoding="utf-8"))["stage"]
     (model_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
