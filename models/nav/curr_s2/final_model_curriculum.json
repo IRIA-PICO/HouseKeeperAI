@@ -1,0 +1,48 @@
+{
+  "level": 5,
+  "steps_in_level": 121056,
+  "consecutive_passes": 0,
+  "timeout_promotions": 4,
+  "history": [
+    {
+      "level": 1,
+      "name": "move",
+      "reason": "timeout",
+      "start_timesteps": 0,
+      "end_timesteps": 15000,
+      "steps": 15000,
+      "success_rate": null,
+      "collision_rate": null
+    },
+    {
+      "level": 2,
+      "name": "dodge",
+      "reason": "timeout",
+      "start_timesteps": 15000,
+      "end_timesteps": 60000,
+      "steps": 45000,
+      "success_rate": null,
+      "collision_rate": null
+    },
+    {
+      "level": 3,
+      "name": "challenge",
+      "reason": "timeout",
+      "start_timesteps": 60000,
+      "end_timesteps": 120000,
+      "steps": 60000,
+      "success_rate": null,
+      "collision_rate": null
+    },
+    {
+      "level": 4,
+      "name": "home",
+      "reason": "timeout",
+      "start_timesteps": 120000,
+      "end_timesteps": 180000,
+      "steps": 60000,
+      "success_rate": null,
+      "collision_rate": null
+    }
+  ]
+}

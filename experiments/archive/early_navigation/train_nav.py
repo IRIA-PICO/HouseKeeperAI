@@ -2,15 +2,15 @@
 """Train PPO agent on HK01Nav-v0 (low-level navigation).
 
 Usage:
-    python train_nav.py --steps 100000 --learning-rate 3e-4
-    python train_nav.py --steps 50000 --seed 42 --save models/nav_ppo_50k
+    python -m experiments.archive.early_navigation.train_nav --steps 100000 --learning-rate 3e-4
+    python -m experiments.archive.early_navigation.train_nav --steps 50000 --seed 42 --save models/nav_ppo_50k
 """
 
 import sys
 from pathlib import Path
 
 # Add project root to path
-project_root = Path(__file__).parent
+project_root = Path(__file__).resolve().parents[3]
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 

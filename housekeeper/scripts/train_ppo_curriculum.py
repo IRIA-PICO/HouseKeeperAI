@@ -7,7 +7,7 @@ Usage (from the HouseKeeperAI folder, with the .venv activated):
     tensorboard --logdir logs                                           # another terminal
 
 To move the robot with a trained low-level policy instead of the scripted one:
-    add  --nav-model models/nav/<run>/latest.zip  (also when resuming or evaluating)
+    add  --nav-model models/nav/curr_s3/final_model.zip  (also when resuming or evaluating)
 
 Stop it with Ctrl+C: the model is saved before exiting.
 

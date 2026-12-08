@@ -6,3 +6,4 @@ tensorboard
 numpy
 matplotlib
 mujoco
+pytest
