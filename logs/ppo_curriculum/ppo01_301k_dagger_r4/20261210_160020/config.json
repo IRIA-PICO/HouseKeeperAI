@@ -1,0 +1,92 @@
+{
+  "run": "ppo01_301k_dagger_r4",
+  "resume": "False",
+  "timesteps": "1000000",
+  "n_envs": "8",
+  "seed": "0",
+  "no_curriculum": "False",
+  "window": "100",
+  "threshold": "None",
+  "checkpoint_every": "10240",
+  "n_steps": "256",
+  "nav_model": "models\\nav\\dagger_s2_r4\\final_model.zip",
+  "nav_lookahead": "None",
+  "init_from": "models\\ppo_curriculum\\ppo01\\checkpoints\\step_301056.zip",
+  "extra_timesteps": "50000",
+  "learning_rate": "5e-05",
+  "eval_every": "10240",
+  "eval_episodes": "40",
+  "eval_first_seed": "30000",
+  "out": ".",
+  "eval": "False",
+  "episodes": "50",
+  "stage": "None",
+  "render": "False",
+  "reward_weights": {
+    "fall_reported": 15.0,
+    "fall_waiting": -0.3,
+    "fall_ignored": -10.0,
+    "false_alarm": -3.0,
+    "help_delivered": 10.0,
+    "help_waiting": -0.1,
+    "request_ignored": -5.0,
+    "unwanted_offer": -1.0,
+    "comfort_min": 0.85,
+    "comfort_max": 2.0,
+    "comfort_bonus": 0.1,
+    "too_close": -1.0,
+    "too_far": -0.05,
+    "too_far_limit": -0.2,
+    "blocking": -1.0,
+    "person_collision": -5.0,
+    "new_collision": -1.0,
+    "action_change": -0.05
+  },
+  "start_stage": 4,
+  "init_from_sha256": "1e7092fb01e750c5e342ea323c8307a98887b50a36539526ba4f99e2291681d8",
+  "nav_model_sha256": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+  "nav_lookahead_used": 0.4,
+  "stages": [
+    {
+      "name": "solo_peticiones",
+      "threshold": 0.7,
+      "falls": false,
+      "num_obstacles": 0,
+      "person": {
+        "fall_rate_walking": 0.0,
+        "fall_rate_standing": 0.0,
+        "p_help_after_rest": 0.7,
+        "p_help_after_activity": 0.6
+      }
+    },
+    {
+      "name": "peticiones_y_caidas",
+      "threshold": 0.7,
+      "falls": true,
+      "num_obstacles": 0,
+      "person": {
+        "p_help_after_rest": 0.5,
+        "p_help_after_activity": 0.4,
+        "fall_rate_walking": 0.02,
+        "fall_rate_standing": 0.005
+      }
+    },
+    {
+      "name": "con_obstaculos",
+      "threshold": 0.7,
+      "falls": true,
+      "num_obstacles": 3,
+      "person": {
+        "fall_rate_walking": 0.012,
+        "fall_rate_standing": 0.003
+      }
+    },
+    {
+      "name": "tarea_completa",
+      "threshold": 0.75,
+      "falls": true,
+      "num_obstacles": null,
+      "person": {}
+    }
+  ]
+}

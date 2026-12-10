@@ -9,6 +9,8 @@ Usage (from the HouseKeeperAI folder, with the .venv activated):
 
 To move the robot with a trained low-level policy instead of the scripted one:
     add  --nav-model models/nav/curr_s3/final_model.zip  (also when resuming or evaluating)
+    The waypoint distance (lookahead) is read from controller.json next to the model (0.4 m for
+    dagger_s2_r4 and dagger_ppo_s2); --nav-lookahead overrides it.
 
 Stop it with Ctrl+C: the model is saved before exiting.
 
@@ -37,12 +39,13 @@ import torch
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
+from stable_baselines3.common.utils import get_schedule_fn
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 
 from housekeeper.envs.assist_env import AssistEnv
 from housekeeper.envs.behaviors import Action
-from housekeeper.envs.controllers import PolicyController
+from housekeeper.rl.nav_model import load_nav_controller
 from housekeeper.envs.person import PersonConfig
 
 _NO_FALLS = {"fall_rate_walking": 0.0, "fall_rate_standing": 0.0}
@@ -91,17 +94,18 @@ class CurriculumAssistEnv(AssistEnv):
         return obs, reward, terminated, truncated, info
 
 
-def make_controller(nav_model: str | None):
+def make_controller(nav_model: str | None, nav_lookahead: float | None = None):
     if nav_model is None:
         return None   # AssistEnv uses the scripted controller
-    policy = PPO.load(nav_model, device="cpu")
-    return PolicyController(lambda obs: policy.predict(obs, deterministic=True)[0])
+    # the lookahead comes from controller.json next to the model unless --nav-lookahead is given
+    return load_nav_controller(nav_model, nav_lookahead)
 
 
-def make_env(seed: int, stage: int, monitor_file: str, nav_model: str | None):
+def make_env(seed: int, stage: int, monitor_file: str, nav_model: str | None,
+             nav_lookahead: float | None = None):
     def _init():
         torch.set_num_threads(1)
-        env = CurriculumAssistEnv(stage=stage, controller=make_controller(nav_model))
+        env = CurriculumAssistEnv(stage=stage, controller=make_controller(nav_model, nav_lookahead))
         env.action_space.seed(seed)
         return Monitor(env, monitor_file, info_keywords=(*OUTCOMES, "stage"))
     return _init
@@ -215,10 +219,78 @@ class CurriculumCallback(BaseCallback):
             self._next_checkpoint += self.checkpoint_every
 
 
+class PeriodicEvalCallback(BaseCallback):
+    """Every `every` timesteps, evaluate the model being trained on fixed TUNING seeds.
+
+    Uses the same frozen low-level controller as training, in separate worker processes.
+    Seeds must not be the validation (25000+) nor the final test (40000+) ones.
+    Writes <session>/eval_history.csv and keeps models/<run>/best_eval.zip (by mean reward).
+    """
+
+    def __init__(self, every: int, episodes: int, first_seed: int, nav_model, nav_lookahead,
+                 model_dir: Path, session: Path, workers: int = 8):
+        super().__init__()
+        self.every, self.episodes, self.first_seed = every, episodes, first_seed
+        self.nav_model, self.nav_lookahead = nav_model, nav_lookahead
+        self.model_dir, self.session, self.workers = model_dir, session, workers
+        self.best = -float("inf")
+        self._next = 0
+        self._pool = None
+
+    def _evaluate(self) -> None:
+        from housekeeper.rl import assist_evaluation as ae
+        if self._pool is None:
+            self._pool = ae.make_pool(self.workers)
+        tmp = self.session / "_eval_tmp.zip"
+        self.model.save(tmp)
+        eps, _ = ae.evaluate_parallel(tmp, self.nav_model or ae.SCRIPTED,
+                                      range(self.first_seed, self.first_seed + self.episodes),
+                                      self._pool, self.nav_lookahead)
+        s = ae.summarize(eps)
+        row = {"timesteps": self.num_timesteps, "reward": s["reward_mean"], "help_rate": s["help_rate"],
+               "fall_rate": s["fall_rate"], "help_response_s": s["help_response_s_mean"],
+               "false_alarms": s["false_alarms"], "unwanted_offers": s["unwanted_offers"],
+               "collisions_per_episode": s["collisions_per_episode"],
+               "person_collision_steps": s["person_collision_steps_total"]}
+        path = self.session / "eval_history.csv"
+        new = not path.exists()
+        with open(path, "a", encoding="utf-8") as f:
+            if new:
+                f.write(",".join(row) + "\n")
+            f.write(",".join(f"{v:.4f}" if isinstance(v, float) else str(v) for v in row.values()) + "\n")
+        for k, v in row.items():
+            if k != "timesteps":
+                self.logger.record(f"eval/{k}", v)
+        if s["reward_mean"] > self.best:
+            self.best = s["reward_mean"]
+            self.model.save(self.model_dir / "best_eval")
+        print(f"\n[eval @ {self.num_timesteps}] reward {row['reward']:+.2f} help {row['help_rate']:.0%} "
+              f"falls {row['fall_rate']:.0%} false_alarms {row['false_alarms']} "
+              f"unwanted {row['unwanted_offers']} coll/ep {row['collisions_per_episode']:.3f}", flush=True)
+
+    def _on_training_start(self) -> None:
+        self._next = self.num_timesteps          # baseline evaluation before any update
+        self._evaluate()
+        self._next += self.every
+
+    def _on_step(self) -> bool:
+        return True
+
+    def _on_rollout_end(self) -> None:
+        if self.num_timesteps >= self._next:
+            self._evaluate()
+            self._next += self.every
+
+    def _on_training_end(self) -> None:
+        if self._pool is not None:
+            self._pool.close()
+            self._pool.join()
+
+
 def evaluate(args, latest: Path) -> None:
     model = PPO.load(latest, device="cpu")
     stage = len(STAGES) if args.stage is None else args.stage
-    env = CurriculumAssistEnv(stage=stage - 1, controller=make_controller(args.nav_model),
+    env = CurriculumAssistEnv(stage=stage - 1, controller=make_controller(args.nav_model, args.nav_lookahead),
                               render_mode="human" if args.render else None)
     episodes, returns, actions = [], [], Counter()
     for episode in range(args.episodes):
@@ -267,6 +339,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--checkpoint-every", type=int, default=100_000)
     parser.add_argument("--n-steps", type=int, default=256, help="PPO steps per env and update")
     parser.add_argument("--nav-model", default=None, help="trained low-level policy (.zip)")
+    parser.add_argument("--nav-lookahead", type=float, default=None,
+                        help="waypoint distance [m]; default: the one in controller.json next to --nav-model "
+                             "(0.4 for dagger_s2_r4 / dagger_ppo_s2; 1.0 if the model has no controller.json)")
+    parser.add_argument("--init-from", default=None,
+                        help="start a NEW run from this PPO zip (weights, optimizer, timestep count); "
+                             "the curriculum stage is read from state.json next to it")
+    parser.add_argument("--extra-timesteps", type=int, default=None,
+                        help="train this many decisions more than the starting model (instead of --timesteps)")
+    parser.add_argument("--learning-rate", type=float, default=None,
+                        help="override the learning rate of a loaded model (the saved one is 3e-4)")
+    parser.add_argument("--eval-every", type=int, default=0,
+                        help="decisions between evaluations on tuning seeds (0 = never)")
+    parser.add_argument("--eval-episodes", type=int, default=40)
+    parser.add_argument("--eval-first-seed", type=int, default=30000,
+                        help="tuning seeds (NOT 25000+ validation, NOT 40000+ final test)")
     parser.add_argument("--out", type=Path, default=Path("."), help="folder for models/ and logs/")
     parser.add_argument("--eval", action="store_true", help="evaluate instead of training")
     parser.add_argument("--episodes", type=int, default=50, help="with --eval")
@@ -288,26 +375,51 @@ def main() -> None:
         return
     if not args.resume and latest.exists():
         raise SystemExit(f"La ejecucion '{args.run}' ya existe. Usa --resume o cambia --run.")
+    if args.init_from and (args.resume or not Path(args.init_from).exists()):
+        raise SystemExit("--init-from needs an existing zip and cannot be combined with --resume.")
+    if args.eval_every and not (30000 <= args.eval_first_seed
+                                and args.eval_first_seed + args.eval_episodes <= 40000):
+        raise SystemExit("--eval-first-seed must keep tuning seeds in [30000, 40000).")
 
     stage = len(STAGES) - 1 if args.no_curriculum else 0
     if args.resume:
         stage = json.loads((model_dir / "state.json").read_text(encoding="utf-8"))["stage"]
+    if args.init_from:
+        src = Path(args.init_from).resolve().parent
+        state_file = next((d / "state.json" for d in (src, src.parent) if (d / "state.json").exists()), None)
+        if state_file is None:
+            raise SystemExit(f"No state.json next to {args.init_from} (or in its parent folder).")
+        stage = json.loads(state_file.read_text(encoding="utf-8"))["stage"]   # checkpoints/ -> run folder
     (model_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
     # A new folder for each launch, so that resuming does not overwrite the CSV files.
     session = args.out / "logs" / "ppo_curriculum" / args.run / time.strftime("%Y%m%d_%H%M%S")
     session.mkdir(parents=True)
-    settings = {**{k: str(v) for k, v in vars(args).items()}, "stages": STAGES}
+    from dataclasses import asdict
+    from housekeeper.envs.rewards import AssistRewardWeights
+    from housekeeper.rl.assist_evaluation import sha256
+    extra = {"reward_weights": asdict(AssistRewardWeights()), "start_stage": stage + 1}
+    if args.init_from:
+        extra["init_from_sha256"] = sha256(args.init_from)
+    if args.nav_model:
+        from housekeeper.rl.nav_model import resolve_lookahead
+        extra["nav_model_sha256"] = sha256(args.nav_model)
+        extra["nav_lookahead_used"] = resolve_lookahead(args.nav_model, args.nav_lookahead)
+    settings = {**{k: str(v) for k, v in vars(args).items()}, **extra, "stages": STAGES}
     (session / "config.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
     # A resumed run must not repeat the same episodes.
-    seed = args.seed + int(time.time()) % 100_000 if args.resume else args.seed
-    env_fns = [make_env(seed + i, stage, str(session / f"env{i}"), args.nav_model)
+    seed = args.seed + int(time.time()) % 100_000 if (args.resume or args.init_from) else args.seed
+    env_fns = [make_env(seed + i, stage, str(session / f"env{i}"), args.nav_model,
+                    args.nav_lookahead)
                for i in range(args.n_envs)]
     env = SubprocVecEnv(env_fns) if args.n_envs > 1 else DummyVecEnv(env_fns)
     env.seed(seed)
 
-    if args.resume:
-        model = PPO.load(latest, env=env, device="cpu")
+    if args.resume or args.init_from:
+        model = PPO.load(args.init_from if args.init_from else latest, env=env, device="cpu")
+        if args.learning_rate is not None:
+            model.learning_rate = args.learning_rate
+            model.lr_schedule = get_schedule_fn(args.learning_rate)
     else:
         model = PPO(
             "MlpPolicy", env, device="cpu", seed=args.seed, verbose=1,
@@ -320,7 +432,13 @@ def main() -> None:
 
     callback = CurriculumCallback(stage, model_dir, args.window, args.threshold,
                                   args.checkpoint_every)
-    remaining = args.timesteps - model.num_timesteps
+    continuing = args.resume or bool(args.init_from)
+    remaining = (args.extra_timesteps if args.extra_timesteps is not None
+                 else args.timesteps - model.num_timesteps)
+    callbacks = [callback]
+    if args.eval_every:
+        callbacks.append(PeriodicEvalCallback(args.eval_every, args.eval_episodes, args.eval_first_seed,
+                                              args.nav_model, args.nav_lookahead, model_dir, session))
     if remaining <= 0:
         env.close()
         raise SystemExit(f"Ya hay {model.num_timesteps} pasos. Sube --timesteps para seguir.")
@@ -328,7 +446,7 @@ def main() -> None:
     print(f"Ejecucion '{args.run}': etapa {stage + 1}/{len(STAGES)}, "
           f"{args.n_envs} entornos, {remaining} pasos por delante.")
     try:
-        model.learn(remaining, callback=callback, reset_num_timesteps=not args.resume)
+        model.learn(remaining, callback=callbacks, reset_num_timesteps=not continuing)
     except KeyboardInterrupt:
         print("\nInterrumpido por el usuario.")
     finally:
