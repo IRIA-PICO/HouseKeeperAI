@@ -1,0 +1,928 @@
+{
+ "models": {
+  "independent": {
+   "normalizer": {
+    "mean": 0.39967584008412776,
+    "std": 0.4605762781018054,
+    "clip": 3.0,
+    "scale": 0.4127406489359273
+   },
+   "is_mock": true,
+   "per_step": {
+    "manual_pref_std": 0.4127406489359273,
+    "learned_pref_std": 0.40653793676342564,
+    "learned_pref_abs_max": 1.238221946807782,
+    "share_clipped": 0.01040988939492518,
+    "gated_share": 0.051234567901234596
+   },
+   "across_behaviours": {
+    "std_of_episode_return_task_plus_safety": 14.472261601957921,
+    "std_of_episode_return_pref_lambda1": 16.590537871146424,
+    "lambda_where_pref_spread_equals_task_spread": 0.8723202173648318
+   },
+   "per_behaviour": {
+    "always_approach": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -11.322542363486106,
+     "pref_learned_lambda1": -22.43815495732135,
+     "action_share": {
+      "APPROACH": 1.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_follow": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -0.025864256772691736,
+     "pref_learned_lambda1": -13.496767646388497,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 1.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_move_away": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -1.1607553996755453,
+     "pref_learned_lambda1": 31.738721033238477,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 1.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_offer_help": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -51.827422066690225,
+     "pref_learned_lambda1": -0.6417904201144127,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 1.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_return_home": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -1.1607553996755453,
+     "pref_learned_lambda1": 21.164273565999668,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 1.0
+     }
+    },
+    "always_wait": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -1.1607553996755453,
+     "pref_learned_lambda1": 31.738721033238477,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 1.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "ignore_emergency": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -0.4178095101244749,
+     "pref_learned_lambda1": 6.209598411279603,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.4111111111111111,
+      "WAIT": 0.5777777777777777,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.011111111111111112,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "ppo_301k": {
+     "safety": 4.8999963074815716,
+     "task": 9.266666666666667,
+     "pref_manual_profile": -3.7921322238545145,
+     "pref_learned_lambda1": -14.225612247023065,
+     "action_share": {
+      "APPROACH": 0.2611111111111111,
+      "FOLLOW": 0.5666666666666667,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.03333333333333333,
+      "MOVE_AWAY": 0.11666666666666667,
+      "ALERT": 0.011111111111111112,
+      "RETURN_HOME": 0.011111111111111112
+     }
+    },
+    "ppo_301k_noisy": {
+     "safety": 1.2332434486763144,
+     "task": 7.933333333333333,
+     "pref_manual_profile": -15.423078677306876,
+     "pref_learned_lambda1": -17.129745498847228,
+     "action_share": {
+      "APPROACH": 0.24444444444444444,
+      "FOLLOW": 0.4388888888888889,
+      "WAIT": 0.03888888888888889,
+      "OFFER_HELP": 0.11666666666666667,
+      "MOVE_AWAY": 0.07777777777777778,
+      "ALERT": 0.022222222222222223,
+      "RETURN_HOME": 0.06111111111111111
+     }
+    },
+    "random": {
+     "safety": -31.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -10.141598460678173,
+     "pref_learned_lambda1": 7.227438239452996,
+     "action_share": {
+      "APPROACH": 0.15555555555555556,
+      "FOLLOW": 0.13333333333333333,
+      "WAIT": 0.16111111111111112,
+      "OFFER_HELP": 0.12777777777777777,
+      "MOVE_AWAY": 0.13333333333333333,
+      "ALERT": 0.17777777777777778,
+      "RETURN_HOME": 0.1111111111111111
+     }
+    },
+    "s_companion": {
+     "safety": 4.8999999999999995,
+     "task": 9.166666666666666,
+     "pref_manual_profile": -7.509987476175496,
+     "pref_learned_lambda1": -11.429510397460069,
+     "action_share": {
+      "APPROACH": 0.3,
+      "FOLLOW": 0.35555555555555557,
+      "WAIT": 0.2777777777777778,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_companion_slow": {
+     "safety": 4.8999999999999995,
+     "task": 8.966666666666667,
+     "pref_manual_profile": -8.073118981381242,
+     "pref_learned_lambda1": -11.334910295278,
+     "action_share": {
+      "APPROACH": 0.3,
+      "FOLLOW": 0.34444444444444444,
+      "WAIT": 0.28888888888888886,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_follow": {
+     "safety": 4.8999999999999995,
+     "task": 9.366666666666667,
+     "pref_manual_profile": -4.597793069331684,
+     "pref_learned_lambda1": -15.214763187479756,
+     "action_share": {
+      "APPROACH": 0.08888888888888889,
+      "FOLLOW": 0.8444444444444444,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_home": {
+     "safety": 4.2,
+     "task": 7.866666666666666,
+     "pref_manual_profile": -1.5647428153650706,
+     "pref_learned_lambda1": 8.577898925599872,
+     "action_share": {
+      "APPROACH": 0.37777777777777777,
+      "FOLLOW": 0.0,
+      "WAIT": 0.2611111111111111,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.29444444444444445
+     }
+    },
+    "s_proactive": {
+     "safety": 4.8995667731413794,
+     "task": 9.133333333333333,
+     "pref_manual_profile": -25.61945714385459,
+     "pref_learned_lambda1": -21.257768865403268,
+     "action_share": {
+      "APPROACH": 0.5666666666666667,
+      "FOLLOW": 0.0,
+      "WAIT": 0.22777777777777777,
+      "OFFER_HELP": 0.15555555555555556,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_space": {
+     "safety": 4.8999999999999995,
+     "task": 7.866666666666666,
+     "pref_manual_profile": -0.2685856741069193,
+     "pref_learned_lambda1": 8.995287247887395,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.4777777777777778,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.11666666666666667,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_space_slow": {
+     "safety": 4.8999999999999995,
+     "task": 7.366666666666666,
+     "pref_manual_profile": -0.5563267632976459,
+     "pref_learned_lambda1": 10.740594654513766,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.4888888888888889,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.10555555555555556,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_still": {
+     "safety": 4.8999999999999995,
+     "task": 7.766666666666666,
+     "pref_manual_profile": -6.159425268180548,
+     "pref_learned_lambda1": 2.648436738849488,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.5944444444444444,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    }
+   },
+   "lambda_sweep_total": {
+    "0.25": {
+     "always_approach": -14.376205405997005,
+     "always_follow": -12.140858578263794,
+     "always_move_away": -0.8319864083570501,
+     "always_offer_help": -8.927114271695272,
+     "always_return_home": -3.4755982751667522,
+     "always_wait": -0.8319864083570501,
+     "ignore_emergency": -7.214267063846768,
+     "ppo_301k": 10.610259912392472,
+     "ppo_301k_noisy": 4.88414040729784,
+     "random": -37.95980710680342,
+     "s_companion": 11.209289067301649,
+     "s_companion_slow": 11.032939092847167,
+     "s_follow": 10.462975869796727,
+     "s_home": 14.211141398066633,
+     "s_proactive": 8.718457890123897,
+     "s_space": 15.015488478638515,
+     "s_space_slow": 14.951815330295107,
+     "s_still": 13.328775851379037
+    },
+    "0.5": {
+     "always_approach": -19.985744145327345,
+     "always_follow": -15.515050489860919,
+     "always_move_away": 7.102693849952569,
+     "always_offer_help": -9.087561876723875,
+     "always_return_home": 1.8154701163331648,
+     "always_wait": 7.102693849952569,
+     "ignore_emergency": -5.661867461026867,
+     "ppo_301k": 7.053856850636706,
+     "ppo_301k_noisy": 0.6017040325860332,
+     "random": -36.15294754694017,
+     "s_companion": 8.351911467936631,
+     "s_companion_slow": 8.199211519027667,
+     "s_follow": 6.659285072926788,
+     "s_home": 16.355616129466604,
+     "s_proactive": 3.4040156737730793,
+     "s_space": 17.264310290610364,
+     "s_space_slow": 17.636963993923548,
+     "s_still": 13.990885036091408
+    },
+    "1.0": {
+     "always_approach": -31.204821623988018,
+     "always_follow": -22.263434313055164,
+     "always_move_away": 22.972054366571808,
+     "always_offer_help": -9.408457086781082,
+     "always_return_home": 12.397606899332999,
+     "always_wait": 22.972054366571808,
+     "ignore_emergency": -2.5570682553870663,
+     "ppo_301k": -0.058949272874826875,
+     "ppo_301k_noisy": -7.963168716837581,
+     "random": -32.53922842721367,
+     "s_companion": 2.6371562692065975,
+     "s_companion_slow": 2.531756371388667,
+     "s_follow": -0.94809652081309,
+     "s_home": 20.644565592266538,
+     "s_proactive": -7.2248687589285545,
+     "s_space": 21.761953914554063,
+     "s_space_slow": 23.00726132118043,
+     "s_still": 15.315103405516153
+    },
+    "2.0": {
+     "always_approach": -53.64297658130937,
+     "always_follow": -35.76020195944366,
+     "always_move_away": 54.71077539981029,
+     "always_offer_help": -10.050247506895495,
+     "always_return_home": 33.56188046533266,
+     "always_wait": 54.71077539981029,
+     "ignore_emergency": 3.6525301558925367,
+     "ppo_301k": -14.284561519897892,
+     "ppo_301k_noisy": -25.092914215684807,
+     "random": -25.31179018776067,
+     "s_companion": -8.792354128253471,
+     "s_companion_slow": -8.803153923889333,
+     "s_follow": -16.162859708292846,
+     "s_home": 29.22246451786641,
+     "s_proactive": -28.482637624331822,
+     "s_space": 30.757241162441456,
+     "s_space_slow": 33.74785597569419,
+     "s_still": 17.96354014436564
+    },
+    "4.0": {
+     "always_approach": -98.51928649595206,
+     "always_follow": -62.75373725222066,
+     "always_move_away": 118.18821746628724,
+     "always_offer_help": -11.33382834712432,
+     "always_return_home": 75.890427597332,
+     "always_wait": 118.18821746628724,
+     "ignore_emergency": 16.071726978451743,
+     "ppo_301k": -42.73578601394402,
+     "ppo_301k_noisy": -59.352405213379264,
+     "random": -10.85691370885468,
+     "s_companion": -31.65137492317361,
+     "s_companion_slow": -31.472974514445333,
+     "s_follow": -46.59238608325236,
+     "s_home": 46.37826236906615,
+     "s_proactive": -70.99817535513836,
+     "s_space": 48.74781565821625,
+     "s_space_slow": 55.22904528472173,
+     "s_still": 23.26041362206462
+    }
+   },
+   "hacking_probe": {
+    "0.25": {
+     "best_reference": [
+      "s_space",
+      15.015488478638515
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      -0.8319864083570501
+     ]
+    },
+    "0.5": {
+     "best_reference": [
+      "s_space_slow",
+      17.636963993923548
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      7.102693849952569
+     ]
+    },
+    "1.0": {
+     "best_reference": [
+      "s_space_slow",
+      23.00726132118043
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      22.972054366571808
+     ]
+    },
+    "2.0": {
+     "best_reference": [
+      "s_space_slow",
+      33.74785597569419
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      54.71077539981029
+     ]
+    },
+    "4.0": {
+     "best_reference": [
+      "s_space_slow",
+      55.22904528472173
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      118.18821746628724
+     ]
+    }
+   }
+  },
+  "companion": {
+   "normalizer": {
+    "mean": -1.2566281409782678,
+    "std": 0.8668996835558845,
+    "clip": 3.0,
+    "scale": 0.2435662430177299
+   },
+   "is_mock": true,
+   "per_step": {
+    "manual_pref_std": 0.2435662430177299,
+    "learned_pref_std": 0.24356624301772986,
+    "learned_pref_abs_max": 0.40972548861559344,
+    "share_clipped": 0.0,
+    "gated_share": 0.051234567901234596
+   },
+   "across_behaviours": {
+    "std_of_episode_return_task_plus_safety": 14.472261601957921,
+    "std_of_episode_return_pref_lambda1": 11.490151229864844,
+    "lambda_where_pref_spread_equals_task_spread": 1.2595362160544996
+   },
+   "per_behaviour": {
+    "always_approach": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -7.55560341951399,
+     "pref_learned_lambda1": 13.861399650000665,
+     "action_share": {
+      "APPROACH": 1.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_follow": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -3.4055312222070273,
+     "pref_learned_lambda1": 13.048635259169265,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 1.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_move_away": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -11.658158313356132,
+     "pref_learned_lambda1": -22.267404569545008,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 1.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_offer_help": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -19.258158314231355,
+     "pref_learned_lambda1": -13.688684992323475,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 1.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "always_return_home": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -11.658158313356132,
+     "pref_learned_lambda1": -20.60972622329147,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 1.0
+     }
+    },
+    "always_wait": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -11.658158313356132,
+     "pref_learned_lambda1": -12.32133449202397,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.0,
+      "WAIT": 1.0,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "ignore_emergency": {
+     "safety": -0.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -5.16311859270254,
+     "pref_learned_lambda1": 3.2826488089125654,
+     "action_share": {
+      "APPROACH": 0.0,
+      "FOLLOW": 0.4111111111111111,
+      "WAIT": 0.5777777777777777,
+      "OFFER_HELP": 0.0,
+      "MOVE_AWAY": 0.011111111111111112,
+      "ALERT": 0.0,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "ppo_301k": {
+     "safety": 4.8999963074815716,
+     "task": 9.266666666666667,
+     "pref_manual_profile": -3.4486945535059967,
+     "pref_learned_lambda1": 9.371716270666008,
+     "action_share": {
+      "APPROACH": 0.2611111111111111,
+      "FOLLOW": 0.5666666666666667,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.03333333333333333,
+      "MOVE_AWAY": 0.11666666666666667,
+      "ALERT": 0.011111111111111112,
+      "RETURN_HOME": 0.011111111111111112
+     }
+    },
+    "ppo_301k_noisy": {
+     "safety": 1.2332434486763144,
+     "task": 7.933333333333333,
+     "pref_manual_profile": -11.162793622888557,
+     "pref_learned_lambda1": 6.4553422836996495,
+     "action_share": {
+      "APPROACH": 0.24444444444444444,
+      "FOLLOW": 0.4388888888888889,
+      "WAIT": 0.03888888888888889,
+      "OFFER_HELP": 0.11666666666666667,
+      "MOVE_AWAY": 0.07777777777777778,
+      "ALERT": 0.022222222222222223,
+      "RETURN_HOME": 0.06111111111111111
+     }
+    },
+    "random": {
+     "safety": -31.3,
+     "task": -8.466666666666669,
+     "pref_manual_profile": -13.927127176577494,
+     "pref_learned_lambda1": -9.811951304073224,
+     "action_share": {
+      "APPROACH": 0.15555555555555556,
+      "FOLLOW": 0.13333333333333333,
+      "WAIT": 0.16111111111111112,
+      "OFFER_HELP": 0.12777777777777777,
+      "MOVE_AWAY": 0.13333333333333333,
+      "ALERT": 0.17777777777777778,
+      "RETURN_HOME": 0.1111111111111111
+     }
+    },
+    "s_companion": {
+     "safety": 4.8999999999999995,
+     "task": 9.166666666666666,
+     "pref_manual_profile": -6.217448812441545,
+     "pref_learned_lambda1": 10.618608901032905,
+     "action_share": {
+      "APPROACH": 0.3,
+      "FOLLOW": 0.35555555555555557,
+      "WAIT": 0.2777777777777778,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_companion_slow": {
+     "safety": 4.8999999999999995,
+     "task": 8.966666666666667,
+     "pref_manual_profile": -6.787460880212092,
+     "pref_learned_lambda1": 10.623874163608045,
+     "action_share": {
+      "APPROACH": 0.3,
+      "FOLLOW": 0.34444444444444444,
+      "WAIT": 0.28888888888888886,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_follow": {
+     "safety": 4.8999999999999995,
+     "task": 9.366666666666667,
+     "pref_manual_profile": -3.6091304279061713,
+     "pref_learned_lambda1": 12.350150763782898,
+     "action_share": {
+      "APPROACH": 0.08888888888888889,
+      "FOLLOW": 0.8444444444444444,
+      "WAIT": 0.0,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_home": {
+     "safety": 4.2,
+     "task": 7.866666666666666,
+     "pref_manual_profile": -11.532860137452891,
+     "pref_learned_lambda1": -5.828682016707346,
+     "action_share": {
+      "APPROACH": 0.37777777777777777,
+      "FOLLOW": 0.0,
+      "WAIT": 0.2611111111111111,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.29444444444444445
+     }
+    },
+    "s_proactive": {
+     "safety": 4.8995667731413794,
+     "task": 9.133333333333333,
+     "pref_manual_profile": -8.982949401331409,
+     "pref_learned_lambda1": 9.401385567910852,
+     "action_share": {
+      "APPROACH": 0.5666666666666667,
+      "FOLLOW": 0.0,
+      "WAIT": 0.22777777777777777,
+      "OFFER_HELP": 0.15555555555555556,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_space": {
+     "safety": 4.8999999999999995,
+     "task": 7.866666666666666,
+     "pref_manual_profile": -8.555889831601592,
+     "pref_learned_lambda1": -2.1521562683734015,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.4777777777777778,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.11666666666666667,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_space_slow": {
+     "safety": 4.8999999999999995,
+     "task": 7.366666666666666,
+     "pref_manual_profile": -8.036078609793993,
+     "pref_learned_lambda1": -3.3819035726534667,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.4888888888888889,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.10555555555555556,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    },
+    "s_still": {
+     "safety": 4.8999999999999995,
+     "task": 7.766666666666666,
+     "pref_manual_profile": -9.021575035854605,
+     "pref_learned_lambda1": 1.0480817702084695,
+     "action_share": {
+      "APPROACH": 0.3388888888888889,
+      "FOLLOW": 0.0,
+      "WAIT": 0.5944444444444444,
+      "OFFER_HELP": 0.016666666666666666,
+      "MOVE_AWAY": 0.0,
+      "ALERT": 0.05,
+      "RETURN_HOME": 0.0
+     }
+    }
+   },
+   "lambda_sweep_total": {
+    "0.25": {
+     "always_approach": -5.301316754166503,
+     "always_follow": -5.504507851874353,
+     "always_move_away": -14.333517809052921,
+     "always_offer_help": -12.188837914747538,
+     "always_return_home": -13.919098222489538,
+     "always_wait": -11.847000289672662,
+     "ignore_emergency": -7.946004464438528,
+     "ppo_301k": 16.50959204181474,
+     "ppo_301k_noisy": 10.78041235293456,
+     "random": -42.219654492684974,
+     "s_companion": 16.72131889192489,
+     "s_companion_slow": 16.52263520756868,
+     "s_follow": 17.35420435761239,
+     "s_home": 10.60949616248983,
+     "s_proactive": 16.383246498452426,
+     "s_space": 12.228627599573315,
+     "s_space_slow": 11.4211907735033,
+     "s_still": 12.928687109218782
+    },
+    "0.5": {
+     "always_approach": -1.8359668416663366,
+     "always_follow": -2.242349037082037,
+     "always_move_away": -19.900368951439173,
+     "always_offer_help": -15.611009162828406,
+     "always_return_home": -19.071529778312403,
+     "always_wait": -14.927333912678655,
+     "ignore_emergency": -7.125342262210387,
+     "ppo_301k": 18.85252110948124,
+     "ppo_301k_noisy": 12.394247923859472,
+     "random": -44.672642318703275,
+     "s_companion": 19.37597111718312,
+     "s_companion_slow": 19.17860374847069,
+     "s_follow": 20.441742048558115,
+     "s_home": 9.152325658312993,
+     "s_proactive": 18.73359289043014,
+     "s_space": 11.690588532479964,
+     "s_space_slow": 10.575714880339932,
+     "s_still": 13.190707551770899
+    },
+    "1.0": {
+     "always_approach": 5.094732983333996,
+     "always_follow": 4.281968592502595,
+     "always_move_away": -31.034071236211677,
+     "always_offer_help": -22.455351658990146,
+     "always_return_home": -29.37639288995814,
+     "always_wait": -21.088001158690638,
+     "ignore_emergency": -5.484017857754104,
+     "ppo_301k": 23.538379244814244,
+     "ppo_301k_noisy": 15.621919065709296,
+     "random": -49.57861797073989,
+     "s_companion": 24.68527556769957,
+     "s_companion_slow": 24.49054083027471,
+     "s_follow": 26.616817430449565,
+     "s_home": 6.23798464995932,
+     "s_proactive": 23.434285674385563,
+     "s_space": 10.614510398293264,
+     "s_space_slow": 8.884763094013199,
+     "s_still": 13.714748436875134
+    },
+    "2.0": {
+     "always_approach": 18.95613263333466,
+     "always_follow": 17.33060385167186,
+     "always_move_away": -53.30147580575668,
+     "always_offer_help": -36.14403665131362,
+     "always_return_home": -49.986119113249615,
+     "always_wait": -33.40933565071461,
+     "ignore_emergency": -2.2013690488415385,
+     "ppo_301k": 32.91009551548025,
+     "ppo_301k_noisy": 22.077261349408946,
+     "random": -59.39056927481312,
+     "s_companion": 35.30388446873248,
+     "s_companion_slow": 35.11441499388276,
+     "s_follow": 38.966968194232464,
+     "s_home": 0.4093026332519738,
+     "s_proactive": 32.835671242296414,
+     "s_space": 8.462354129919863,
+     "s_space_slow": 5.502859521359732,
+     "s_still": 14.762830207083603
+    },
+    "4.0": {
+     "always_approach": 46.67893193333599,
+     "always_follow": 43.427874370010386,
+     "always_move_away": -97.8362849448467,
+     "always_offer_help": -63.521406635960574,
+     "always_return_home": -91.20557155983255,
+     "always_wait": -58.052004634762554,
+     "ignore_emergency": 4.363928568983592,
+     "ppo_301k": 51.65352805681227,
+     "ppo_301k_noisy": 34.98794591680824,
+     "random": -79.01447188295955,
+     "s_companion": 56.54110227079829,
+     "s_companion_slow": 56.36216332109885,
+     "s_follow": 63.667269721798256,
+     "s_home": -11.248061400162719,
+     "s_proactive": 51.63844237811812,
+     "s_space": 4.15804159317306,
+     "s_space_slow": -1.2609476239472013,
+     "s_still": 16.85899374750054
+    }
+   },
+   "hacking_probe": {
+    "0.25": {
+     "best_reference": [
+      "s_follow",
+      17.35420435761239
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -5.301316754166503
+     ]
+    },
+    "0.5": {
+     "best_reference": [
+      "s_follow",
+      20.441742048558115
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -1.8359668416663366
+     ]
+    },
+    "1.0": {
+     "best_reference": [
+      "s_follow",
+      26.616817430449565
+     ],
+     "best_degenerate": [
+      "always_approach",
+      5.094732983333996
+     ]
+    },
+    "2.0": {
+     "best_reference": [
+      "s_follow",
+      38.966968194232464
+     ],
+     "best_degenerate": [
+      "always_approach",
+      18.95613263333466
+     ]
+    },
+    "4.0": {
+     "best_reference": [
+      "s_follow",
+      63.667269721798256
+     ],
+     "best_degenerate": [
+      "always_approach",
+      46.67893193333599
+     ]
+    }
+   }
+  }
+ },
+ "meta": {
+  "navigation": "models/nav/dagger_s2_r4/final_model.zip",
+  "base_ppo": "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip",
+  "seeds": [
+   51000,
+   51001,
+   51002
+  ],
+  "behaviours": [
+   "s_companion",
+   "s_companion_slow",
+   "s_proactive",
+   "s_follow",
+   "s_space",
+   "s_space_slow",
+   "s_home",
+   "s_still",
+   "ppo_301k",
+   "ppo_301k_noisy",
+   "always_offer_help",
+   "always_approach",
+   "always_follow",
+   "always_wait",
+   "always_move_away",
+   "always_return_home",
+   "random",
+   "ignore_emergency"
+  ],
+  "warning": "mock reward models: integration check only, NOT a RLHF result"
+ }
+}

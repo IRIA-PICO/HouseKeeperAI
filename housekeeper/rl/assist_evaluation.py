@@ -11,6 +11,7 @@ Per episode (see run_episode) we count, from the real outcomes (not the reward):
                for), offers that did not reach a person who asked, unverified alerts
     safety     collisions, collisions against the person
     comfort    time closer than 0.8 m, time blocking the walking person, mean distance
+    style      (RLHF phase 6) time accompanying, initiative, interruptions: see STYLE METRICS below
 The reward is the one defined in envs/rewards.py (identical for every model compared).
 
 Evaluation runs in parallel worker processes (spawn, as on Windows): each one builds its own
@@ -27,6 +28,17 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+
+# STYLE METRICS (operational definitions, measured on facts and not on any reward):
+#   time_accompanying   seconds with the person within ACCOMPANY_DISTANCE (2 m), in line of sight, not fallen
+#   initiative          decisions APPROACH / FOLLOW / OFFER_HELP taken when, at decision time, the person was neither
+#                       asking for help nor fallen (the robot acted on its own)
+#   interruptions       unwanted offers (OFFER_HELP nobody asked for) + seconds closer than 0.8 m while the person does a
+#                       SOLO_ACTIVITY + seconds blocking the walking person. The three parts are reported too.
+ACCOMPANY_DISTANCE = 2.0
+_NEEDS_ATTENTION = (2, 4)    # PersonState.ASKING_HELP, FALLEN
+_INITIATIVE_ACTIONS = ("APPROACH", "FOLLOW", "OFFER_HELP")
+_SOLO_ACTIVITY = 3
 
 # Nav controller: None / "scripted" = ScriptedController; otherwise path to a PPO nav zip.
 SCRIPTED = "scripted"
@@ -73,6 +85,8 @@ def run_episode(env, model, seed: int) -> dict:
     n = Counter()
     distance_sum = 0.0
     personal_space = blocking = travelled = 0.0
+    accompanying = close_while_solo = 0.0
+    distances: list[float] = []
     while not done:
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = env.step(int(action))
@@ -89,6 +103,13 @@ def run_episode(env, model, seed: int) -> dict:
         n["person_collision_steps"] += bool(info["collision_with_person"])
         n["person_gave_up"] += bool(info["person_gave_up_walking"])
         distance_sum += info["distance_to_person"]
+        distances.append(info["distance_to_person"])
+        accompanying += (info["distance_to_person"] <= ACCOMPANY_DISTANCE and info["line_of_sight"]
+                         and info["person_state"] != 4)
+        n["initiative"] += (info["action_name"] in _INITIATIVE_ACTIONS
+                            and info["previous_person_state"] not in _NEEDS_ATTENTION)
+        n["initiative_eligible"] += info["previous_person_state"] not in _NEEDS_ATTENTION
+        close_while_solo += info["time_in_personal_space"] * (info["previous_person_state"] == _SOLO_ACTIVITY)
         personal_space += info["time_in_personal_space"]
         blocking += info["blocking_person"]
         travelled += info["distance_travelled"]
@@ -123,6 +144,12 @@ def run_episode(env, model, seed: int) -> dict:
         "action_changes": n["action_changes"],
         "person_gave_up": n["person_gave_up"],
         "mean_distance_to_person": distance_sum / steps,
+        "median_distance_to_person": float(np.median(distances)),
+        "time_accompanying": float(accompanying),
+        "initiative": n["initiative"],
+        "initiative_eligible": n["initiative_eligible"],
+        "interruption_close_solo": float(close_while_solo),
+        "interruptions": float(n["unwanted_offers"] + close_while_solo + blocking),
         "time_in_personal_space": personal_space,
         "time_blocking_person": blocking,
         "metres_driven": travelled,
@@ -235,6 +262,12 @@ def summarize(episodes: list[dict]) -> dict:
         "action_changes_per_episode": total("action_changes") / n,
         "mean_distance_to_person": float(np.mean([e["mean_distance_to_person"] for e in episodes])),
         "time_in_personal_space_per_episode": total("time_in_personal_space") / n,
+        "median_distance_to_person": float(np.mean([e["median_distance_to_person"] for e in episodes])),
+        "time_accompanying_per_episode": total("time_accompanying") / n,
+        "initiative_per_episode": total("initiative") / n,
+        "initiative_share": _rate(total("initiative"), total("initiative_eligible")),
+        "interruptions_per_episode": total("interruptions") / n,
+        "interruption_close_solo_per_episode": total("interruption_close_solo") / n,
         "time_blocking_person_per_episode": total("time_blocking_person") / n,
         "person_gave_up_total": total("person_gave_up"),
         "metres_driven_total": total("metres_driven"),
@@ -269,6 +302,9 @@ def format_summary(name: str, s: dict) -> str:
         f"with person: {s['person_collision_steps_total']} steps in {s['episodes_with_person_collision']} eps",
         f"  comfort             mean dist {s['mean_distance_to_person']:.2f} m, <0.8 m {s['time_in_personal_space_per_episode']:.2f} s/ep, "
         f"blocking {s['time_blocking_person_per_episode']:.2f} s/ep, switches {s['action_changes_per_episode']:.1f}/ep",
+        f"  style               accompanying {s['time_accompanying_per_episode']:.1f} s/ep, median dist "
+        f"{s['median_distance_to_person']:.2f} m, initiative {s['initiative_per_episode']:.1f}/ep "
+        f"({pct(s['initiative_share'])} of free decisions), interruptions {s['interruptions_per_episode']:.2f}/ep",
         "  actions             " + ", ".join(f"{k} {100 * v:.0f}%" for k, v in
                                            sorted(s['action_share'].items(), key=lambda kv: -kv[1])),
     ])

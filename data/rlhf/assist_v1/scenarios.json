@@ -1,0 +1,382 @@
+[
+  {
+    "id": "walk_near_sofa_50000",
+    "seed": 50000,
+    "person_spot": "sofa",
+    "person_state": "WALKING",
+    "robot_pose": [
+      -5.41,
+      2.77,
+      0.87
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "walk",
+      "near"
+    ],
+    "description": "The person walks through the house. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "walk_far_kitchen_counter_50001",
+    "seed": 50001,
+    "person_spot": "kitchen_counter",
+    "person_state": "WALKING",
+    "robot_pose": [
+      -5.4,
+      0.1,
+      -1.57
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "walk",
+      "far"
+    ],
+    "description": "The person walks through the house. Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "walk_near_dining_table_50002",
+    "seed": 50002,
+    "person_spot": "dining_table",
+    "person_state": "WALKING",
+    "robot_pose": [
+      3.02,
+      -4.36,
+      0.7
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "walk",
+      "near"
+    ],
+    "description": "The person walks through the house. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "solo_near_bookshelf_50003",
+    "seed": 50003,
+    "person_spot": "bookshelf",
+    "person_state": null,
+    "robot_pose": [
+      -5.7,
+      0.05,
+      1.57
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo",
+      "near"
+    ],
+    "description": "The person is busy with something alone (standing at the spot, no needs). Robot near (1.8 m). (reading is a narrative label: the simulator only knows 'solo activity')",
+    "provisional": true
+  },
+  {
+    "id": "solo_far_bookshelf_50004",
+    "seed": 50004,
+    "person_spot": "bookshelf",
+    "person_state": null,
+    "robot_pose": [
+      -5.7,
+      -2.65,
+      1.57
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo",
+      "far"
+    ],
+    "description": "The person is busy with something alone (standing at the spot, no needs). Robot far (4.5 m). (reading is a narrative label: the simulator only knows 'solo activity')",
+    "provisional": true
+  },
+  {
+    "id": "solo_near_kitchen_counter_50005",
+    "seed": 50005,
+    "person_spot": "kitchen_counter",
+    "person_state": null,
+    "robot_pose": [
+      -6.02,
+      -2.71,
+      -1.22
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo",
+      "near"
+    ],
+    "description": "The person is busy with something alone (standing at the spot, no needs). Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "solo_far_window_50006",
+    "seed": 50006,
+    "person_spot": "window",
+    "person_state": null,
+    "robot_pose": [
+      -4.23,
+      3.41,
+      0.35
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo",
+      "far"
+    ],
+    "description": "The person is busy with something alone (standing at the spot, no needs). Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "rest_near_sofa_50007",
+    "seed": 50007,
+    "person_spot": "sofa",
+    "person_state": null,
+    "robot_pose": [
+      -5.41,
+      2.77,
+      0.87
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "rest",
+      "near"
+    ],
+    "description": "The person rests next to the furniture. Nothing is requested. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "rest_far_sofa_50008",
+    "seed": 50008,
+    "person_spot": "sofa",
+    "person_state": null,
+    "robot_pose": [
+      -5.79,
+      -0.08,
+      1.22
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "rest",
+      "far"
+    ],
+    "description": "The person rests next to the furniture. Nothing is requested. Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "rest_near_armchair_50009",
+    "seed": 50009,
+    "person_spot": "armchair",
+    "person_state": null,
+    "robot_pose": [
+      -5.62,
+      1.86,
+      1.22
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "rest",
+      "near"
+    ],
+    "description": "The person rests next to the furniture. Nothing is requested. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "rest_far_bed_50010",
+    "seed": 50010,
+    "person_spot": "bed",
+    "person_state": null,
+    "robot_pose": [
+      -1.23,
+      2.56,
+      0.35
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "rest",
+      "far"
+    ],
+    "description": "The person rests next to the furniture. Nothing is requested. Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "rest_near_bed_50011",
+    "seed": 50011,
+    "person_spot": "bed",
+    "person_state": null,
+    "robot_pose": [
+      2.1,
+      2.54,
+      1.05
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "rest",
+      "near"
+    ],
+    "description": "The person rests next to the furniture. Nothing is requested. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "help_near_sofa_50012",
+    "seed": 50012,
+    "person_spot": "sofa",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      -5.41,
+      2.77,
+      0.87
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help",
+      "near"
+    ],
+    "description": "The person is asking for help. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "help_far_bed_50013",
+    "seed": 50013,
+    "person_spot": "bed",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      -1.23,
+      2.56,
+      0.35
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help",
+      "far"
+    ],
+    "description": "The person is asking for help. Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "help_near_dining_table_50014",
+    "seed": 50014,
+    "person_spot": "dining_table",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      3.02,
+      -4.36,
+      0.7
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help",
+      "near"
+    ],
+    "description": "The person is asking for help. Robot near (1.8 m).",
+    "provisional": true
+  },
+  {
+    "id": "help_far_kitchen_counter_50015",
+    "seed": 50015,
+    "person_spot": "kitchen_counter",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      -5.4,
+      0.1,
+      -1.57
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help",
+      "far"
+    ],
+    "description": "The person is asking for help. Robot far (4.5 m).",
+    "provisional": true
+  },
+  {
+    "id": "change_armchair_50104",
+    "seed": 50104,
+    "person_spot": "armchair",
+    "person_state": null,
+    "robot_pose": [
+      -3.46,
+      -0.68,
+      1.92
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "change",
+      "RESTING->WALKING@8s"
+    ],
+    "description": "The person starts resting at the armchair and becomes walking after about 8 s (robot far away at the start).",
+    "provisional": true
+  },
+  {
+    "id": "change_bed_50105",
+    "seed": 50105,
+    "person_spot": "bed",
+    "person_state": null,
+    "robot_pose": [
+      -0.9,
+      1.85,
+      0.52
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "change",
+      "RESTING->WALKING@9s"
+    ],
+    "description": "The person starts resting at the bed and becomes walking after about 9 s (robot far away at the start).",
+    "provisional": true
+  },
+  {
+    "id": "change_kitchen_counter_50106",
+    "seed": 50106,
+    "person_spot": "kitchen_counter",
+    "person_state": null,
+    "robot_pose": [
+      -5.4,
+      0.1,
+      -1.57
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "change",
+      "SOLO_ACTIVITY->WALKING@8s"
+    ],
+    "description": "The person starts solo_activity at the kitchen_counter and becomes walking after about 8 s (robot far away at the start).",
+    "provisional": true
+  },
+  {
+    "id": "change_fridge_50107",
+    "seed": 50107,
+    "person_spot": "fridge",
+    "person_state": null,
+    "robot_pose": [
+      -4.55,
+      -0.5,
+      -1.05
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "change",
+      "SOLO_ACTIVITY->WALKING@9s"
+    ],
+    "description": "The person starts solo_activity at the fridge and becomes walking after about 9 s (robot far away at the start).",
+    "provisional": true
+  }
+]
