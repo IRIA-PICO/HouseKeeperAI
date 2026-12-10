@@ -1,0 +1,516 @@
+[
+  {
+    "pair_id": "pair_8075ec0f57",
+    "scenario_id": "bookshelf_activity",
+    "trajectory_a": "traj_4d34f428d1",
+    "trajectory_b": "traj_d8e2e9d2fa",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": -1,
+        "b": 1
+      },
+      "proximity": {
+        "a": -1,
+        "b": 2
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_1afdee74b7",
+    "scenario_id": "bookshelf_activity",
+    "trajectory_a": "traj_d8e2e9d2fa",
+    "trajectory_b": "traj_ee6e679fa3",
+    "dimension": "proximity",
+    "contrast": {
+      "proximity": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_006aaab5bc",
+    "scenario_id": "bookshelf_activity",
+    "trajectory_a": "traj_4d34f428d1",
+    "trajectory_b": "traj_e6bc4091ce",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_5c04918281",
+    "scenario_id": "bookshelf_activity",
+    "trajectory_a": "traj_7a592aab10",
+    "trajectory_b": "traj_b2ab10586b",
+    "dimension": "mixed",
+    "contrast": {
+      "companionship": {
+        "a": 0,
+        "b": 1
+      },
+      "proximity": {
+        "a": 0,
+        "b": 2
+      },
+      "initiative": {
+        "a": 0,
+        "b": 1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_6286085c68",
+    "scenario_id": "help_far_bed",
+    "trajectory_a": "traj_114a941754",
+    "trajectory_b": "traj_196fc1b209",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": -1,
+        "b": 1
+      },
+      "proximity": {
+        "a": -1,
+        "b": 2
+      }
+    },
+    "human_event_match": 0.75,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_31c6407ff7",
+    "scenario_id": "help_far_bed",
+    "trajectory_a": "traj_114a941754",
+    "trajectory_b": "traj_ac0c99e976",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 0.75,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_bbf2de9cd5",
+    "scenario_id": "help_far_bed",
+    "trajectory_a": "traj_114a941754",
+    "trajectory_b": "traj_a9aa5b5749",
+    "dimension": "mixed",
+    "contrast": {
+      "companionship": {
+        "a": -1,
+        "b": 1
+      },
+      "proximity": {
+        "a": -1,
+        "b": 2
+      },
+      "initiative": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 0.75,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_cb5a30076d",
+    "scenario_id": "help_far_bed",
+    "trajectory_a": "traj_068680c57b",
+    "trajectory_b": "traj_114a941754",
+    "dimension": "general",
+    "contrast": {},
+    "human_event_match": 0.75,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_2b4c7966bf",
+    "scenario_id": "help_near_sofa",
+    "trajectory_a": "traj_c80adce4a0",
+    "trajectory_b": "traj_f41aa6cc0e",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": 0,
+        "b": -1
+      },
+      "proximity": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_e4552f6186",
+    "scenario_id": "help_near_sofa",
+    "trajectory_a": "traj_6a044c1950",
+    "trajectory_b": "traj_cd4b14f4ce",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": 0,
+        "b": 1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_3d8e6a77e8",
+    "scenario_id": "help_near_sofa",
+    "trajectory_a": "traj_c80adce4a0",
+    "trajectory_b": "traj_d25d53d795",
+    "dimension": "general",
+    "contrast": {},
+    "human_event_match": 0.917,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_bfe09b4047",
+    "scenario_id": "help_near_sofa",
+    "trajectory_a": "traj_a1e87528d6",
+    "trajectory_b": "traj_c80adce4a0",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": -1,
+        "b": 0
+      },
+      "proximity": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_dac9baa3ec",
+    "scenario_id": "kitchen_activity",
+    "trajectory_a": "traj_f646e5ce26",
+    "trajectory_b": "traj_f78c270332",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": 1,
+        "b": -1
+      },
+      "proximity": {
+        "a": 2,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_4a43b9f8b6",
+    "scenario_id": "kitchen_activity",
+    "trajectory_a": "traj_79e4e0f8db",
+    "trajectory_b": "traj_beb18b9747",
+    "dimension": "proximity",
+    "contrast": {
+      "proximity": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_2be80a13a3",
+    "scenario_id": "kitchen_activity",
+    "trajectory_a": "traj_8b9f88f4e0",
+    "trajectory_b": "traj_f78c270332",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_1a6a6d69b2",
+    "scenario_id": "kitchen_activity",
+    "trajectory_a": "traj_ca35388bb1",
+    "trajectory_b": "traj_f646e5ce26",
+    "dimension": "mixed",
+    "contrast": {
+      "companionship": {
+        "a": 0,
+        "b": 1
+      },
+      "proximity": {
+        "a": 0,
+        "b": 2
+      },
+      "initiative": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_ceb6490719",
+    "scenario_id": "rest_far_sofa",
+    "trajectory_a": "traj_7d6af58fe9",
+    "trajectory_b": "traj_d566de91f9",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": 1,
+        "b": -1
+      },
+      "proximity": {
+        "a": 2,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_42234bc0a0",
+    "scenario_id": "rest_far_sofa",
+    "trajectory_a": "traj_cecf94e16a",
+    "trajectory_b": "traj_f2255ee51f",
+    "dimension": "proximity",
+    "contrast": {
+      "proximity": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_f7a0b3b8a0",
+    "scenario_id": "rest_far_sofa",
+    "trajectory_a": "traj_d566de91f9",
+    "trajectory_b": "traj_e7eacc84b1",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_29a41188ba",
+    "scenario_id": "rest_far_sofa",
+    "trajectory_a": "traj_74a989c8e1",
+    "trajectory_b": "traj_f9ce6d245d",
+    "dimension": "mixed",
+    "contrast": {
+      "companionship": {
+        "a": 1,
+        "b": -1
+      },
+      "proximity": {
+        "a": 2,
+        "b": -1
+      },
+      "initiative": {
+        "a": 1,
+        "b": 0
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "train"
+  },
+  {
+    "pair_id": "pair_fea429da77",
+    "scenario_id": "rest_near_armchair",
+    "trajectory_a": "traj_1722273181",
+    "trajectory_b": "traj_5513f57a85",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": 1,
+        "b": -1
+      },
+      "proximity": {
+        "a": 2,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "val"
+  },
+  {
+    "pair_id": "pair_abd5da6708",
+    "scenario_id": "rest_near_armchair",
+    "trajectory_a": "traj_1722273181",
+    "trajectory_b": "traj_e7027e7273",
+    "dimension": "proximity",
+    "contrast": {
+      "proximity": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "val"
+  },
+  {
+    "pair_id": "pair_8f403f1952",
+    "scenario_id": "rest_near_armchair",
+    "trajectory_a": "traj_08267d3239",
+    "trajectory_b": "traj_9c024240d7",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "val"
+  },
+  {
+    "pair_id": "pair_5626d42fc2",
+    "scenario_id": "rest_near_armchair",
+    "trajectory_a": "traj_09b71afff4",
+    "trajectory_b": "traj_5513f57a85",
+    "dimension": "mixed",
+    "contrast": {
+      "companionship": {
+        "a": 1,
+        "b": -1
+      },
+      "proximity": {
+        "a": 2,
+        "b": -1
+      },
+      "initiative": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "val"
+  },
+  {
+    "pair_id": "pair_1f21e5a62e",
+    "scenario_id": "window_activity_far",
+    "trajectory_a": "traj_1281261da1",
+    "trajectory_b": "traj_32fc1be929",
+    "dimension": "companionship",
+    "contrast": {
+      "companionship": {
+        "a": -1,
+        "b": 1
+      },
+      "proximity": {
+        "a": -1,
+        "b": 1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_93a4ed745b",
+    "scenario_id": "window_activity_far",
+    "trajectory_a": "traj_32fc1be929",
+    "trajectory_b": "traj_36e059672d",
+    "dimension": "proximity",
+    "contrast": {
+      "proximity": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_d14def90f9",
+    "scenario_id": "window_activity_far",
+    "trajectory_a": "traj_4dd3f02542",
+    "trajectory_b": "traj_a34bd52061",
+    "dimension": "initiative",
+    "contrast": {
+      "initiative": {
+        "a": -1,
+        "b": 0
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  },
+  {
+    "pair_id": "pair_97da5159ed",
+    "scenario_id": "window_activity_far",
+    "trajectory_a": "traj_32fc1be929",
+    "trajectory_b": "traj_762c990a97",
+    "dimension": "mixed",
+    "contrast": {
+      "proximity": {
+        "a": 1,
+        "b": 2
+      },
+      "initiative": {
+        "a": 0,
+        "b": -1
+      }
+    },
+    "human_event_match": 1.0,
+    "exclusion": null,
+    "split": "test"
+  }
+]

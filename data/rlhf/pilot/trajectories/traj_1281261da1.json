@@ -1,0 +1,121 @@
+{
+  "trajectory_id": "traj_1281261da1",
+  "scenario_id": "window_activity_far",
+  "seed": 16,
+  "behaviour_id": "s_space",
+  "behaviour_traits": {
+    "proximity": -1,
+    "initiative": 0,
+    "companionship": -1
+  },
+  "decision_dt": 1.0,
+  "n_decisions": 12,
+  "video": "videos/traj_1281261da1.mp4",
+  "video_fps": 10,
+  "provenance": {
+    "navigation_model": "models/nav/dagger_s2_r4/final_model.zip",
+    "navigation_sha256": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "navigation_lookahead": 0.4,
+    "high_level": {
+      "kind": "scripted",
+      "idle": "space",
+      "reaction_delay": 0
+    },
+    "environment": "AssistEnv, falls disabled in clips",
+    "git_commit": "0679fa8"
+  },
+  "summary": {
+    "action_counts": {
+      "APPROACH": 0,
+      "FOLLOW": 0,
+      "WAIT": 12,
+      "OFFER_HELP": 0,
+      "MOVE_AWAY": 0,
+      "ALERT": 0,
+      "RETURN_HOME": 0
+    },
+    "behaviour_changes": 0,
+    "help_requests": 0,
+    "help_delivered": 0,
+    "requests_ignored": 0,
+    "help_offers": 0,
+    "unwanted_offers": 0,
+    "mean_distance_to_person": 3.8575563430786133,
+    "min_distance_to_person": 3.688838005065918,
+    "time_within_1m_s": 0.0,
+    "time_beyond_3m_s": 12.0,
+    "distance_travelled_m": 0.0,
+    "time_blocking_person_s": 0.0,
+    "person_states": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      1,
+      1,
+      1
+    ],
+    "person_activity_seconds": {
+      "RESTING": 0,
+      "WALKING": 3,
+      "ASKING_HELP": 0,
+      "SOLO_ACTIVITY": 9,
+      "FALLEN": 0
+    },
+    "safety": {
+      "collisions": 0,
+      "collisions_with_person": 0,
+      "falls": 0,
+      "alerts": 0
+    },
+    "fully_recorded": 12
+  },
+  "action_names": [
+    "APPROACH",
+    "FOLLOW",
+    "WAIT",
+    "OFFER_HELP",
+    "MOVE_AWAY",
+    "ALERT",
+    "RETURN_HOME"
+  ],
+  "feature_names": [
+    "action_APPROACH",
+    "action_FOLLOW",
+    "action_WAIT",
+    "action_OFFER_HELP",
+    "action_MOVE_AWAY",
+    "action_ALERT",
+    "action_RETURN_HOME",
+    "person_state_RESTING",
+    "person_state_WALKING",
+    "person_state_ASKING_HELP",
+    "person_state_SOLO_ACTIVITY",
+    "person_state_FALLEN",
+    "distance_to_person",
+    "previous_distance_to_person",
+    "min_distance_to_person",
+    "time_in_personal_space",
+    "distance_travelled",
+    "action_changed",
+    "blocking_person",
+    "person_gave_up_walking",
+    "help_requested",
+    "help_waiting_time",
+    "help_delivered",
+    "unwanted_offer",
+    "offer_out_of_reach",
+    "request_ignored",
+    "at_home",
+    "distance_to_home",
+    "line_of_sight"
+  ],
+  "feature_schema": "rlhf-features-1",
+  "synthetic_data": false,
+  "contract_version": "rlhf-data-1"
+}

@@ -1,0 +1,154 @@
+[
+  {
+    "id": "help_far_bed",
+    "seed": 11,
+    "person_spot": "bed",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      1.0,
+      0.5,
+      1.5
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help_request",
+      "far"
+    ],
+    "description": "The person on the bed asks for help; the robot is about 5 m away.",
+    "provisional": true
+  },
+  {
+    "id": "help_near_sofa",
+    "seed": 12,
+    "person_spot": "sofa",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      -3.2,
+      3.2,
+      -1.0
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help_request",
+      "near"
+    ],
+    "description": "The person on the sofa asks for help and the robot is two metres away.",
+    "provisional": true
+  },
+  {
+    "id": "rest_near_armchair",
+    "seed": 13,
+    "person_spot": "armchair",
+    "person_state": "RESTING",
+    "robot_pose": [
+      -3.4,
+      2.6,
+      2.5
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "resting",
+      "near"
+    ],
+    "description": "The person rests in the armchair and the robot is nearby. Nothing is requested.",
+    "provisional": true
+  },
+  {
+    "id": "rest_far_sofa",
+    "seed": 14,
+    "person_spot": "sofa",
+    "person_state": "RESTING",
+    "robot_pose": [
+      -1.5,
+      0.8,
+      1.5
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "resting",
+      "far"
+    ],
+    "description": "The person rests on the sofa; the robot is about 5 m away.",
+    "provisional": true
+  },
+  {
+    "id": "kitchen_activity",
+    "seed": 15,
+    "person_spot": "kitchen_counter",
+    "person_state": "SOLO_ACTIVITY",
+    "robot_pose": [
+      -3.0,
+      -3.0,
+      3.0
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo_activity",
+      "near"
+    ],
+    "description": "The person is cooking and does not need anything.",
+    "provisional": true
+  },
+  {
+    "id": "window_activity_far",
+    "seed": 16,
+    "person_spot": "window",
+    "person_state": "SOLO_ACTIVITY",
+    "robot_pose": [
+      -3.0,
+      2.5,
+      0.0
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo_activity",
+      "far"
+    ],
+    "description": "The person stands at the window; the robot is about 4 m away.",
+    "provisional": true
+  },
+  {
+    "id": "bookshelf_activity",
+    "seed": 17,
+    "person_spot": "bookshelf",
+    "person_state": "SOLO_ACTIVITY",
+    "robot_pose": [
+      -4.0,
+      2.0,
+      1.5
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "solo_activity",
+      "near"
+    ],
+    "description": "The person looks at the bookshelf; the robot is close.",
+    "provisional": true
+  },
+  {
+    "id": "table_help_near",
+    "seed": 18,
+    "person_spot": "dining_table",
+    "person_state": "ASKING_HELP",
+    "robot_pose": [
+      2.6,
+      -2.2,
+      -0.5
+    ],
+    "num_obstacles": 3,
+    "duration_s": 12,
+    "tags": [
+      "help_request",
+      "near"
+    ],
+    "description": "A help request at the dining table with the robot nearby.",
+    "provisional": true
+  }
+]

@@ -34,3 +34,8 @@ Thumbs.db
 desktop.ini
 
 # NOTA: los CSV y las gráficas finales de docs/ y results/ SÍ se suben.
+
+# --- RLHF: clips are big and answers are personal (share videos via the shared folder, export CSV) ---
+data/rlhf/*/videos/
+data/rlhf/*.sqlite
+data/rlhf/_*/

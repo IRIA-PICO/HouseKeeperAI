@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HouseKeeperAI Studio — Teach me how to care</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i></span>
+    <div><b>HouseKeeperAI</b> <em>Studio</em><small>Teach me how to care</small></div></div>
+  <nav id="nav">
+    <button data-view="teach" class="on">Teach your robot</button>
+    <button data-view="lab">Simulation Lab</button>
+    <button data-view="dna">Preference DNA</button>
+    <button data-view="learning">Learning Lab</button>
+    <button data-view="ba">Before &amp; After</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================ TEACH ============================ -->
+<section id="view-teach" class="view on">
+  <div id="onboarding">
+    <div class="hero">
+      <h1>Teach a care robot <span>how you want to be looked after.</span></h1>
+      <p>You will watch pairs of short clips of the robot HK-01 at home with the same person in the same situation.
+         Tell us which behaviour you prefer. No right or wrong answers, no programming.</p>
+    </div>
+    <h2 class="pick">Whose point of view will you take?</h2>
+    <div class="profiles">
+      <button class="profile" data-profile="independent">
+        <span class="badge">Independent</span>
+        <h3>I value my autonomy</h3>
+        <p>Space, privacy and few interruptions. Help when I ask for it, otherwise let me be.</p>
+      </button>
+      <button class="profile" data-profile="companion">
+        <span class="badge warm">Companion</span>
+        <h3>I value company</h3>
+        <p>Closeness and initiative. I like the robot nearby and attentive, even without asking.</p>
+      </button>
+    </div>
+    <p class="fine">Answers are anonymous: only a random id stored in this browser, the chosen point of view and your choices are saved.
+       Please answer as that person would, not as you think the robot "should" behave.</p>
+  </div>
+
+  <div id="trial" hidden>
+    <div class="trial-head">
+      <div><span id="profile-chip" class="badge"></span>
+        <h2>Which robot would you rather have at home?</h2>
+        <p id="scenario-text" class="muted"></p></div>
+      <div class="progress"><span id="progress-text"></span><div class="bar"><i id="progress-bar"></i></div></div>
+    </div>
+    <div class="stage">
+      <figure class="clip" id="clip-left"><video id="video-left" muted playsinline preload="auto"></video><figcaption>Robot A</figcaption></figure>
+      <figure class="clip" id="clip-right"><video id="video-right" muted playsinline preload="auto"></video><figcaption>Robot B</figcaption></figure>
+    </div>
+    <div class="controls">
+      <button id="play" class="ghost">▶ Play both</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+      <span id="time" class="muted">0.0 / 0.0 s</span>
+      <span id="watch-hint" class="hint">Watch both clips once to answer</span>
+    </div>
+    <div class="answers" id="answers">
+      <button class="ans a" data-choice="left"><b>A</b>Prefer A<kbd>1</kbd></button>
+      <button class="ans eq" data-choice="equal">Both equally good<kbd>2</kbd></button>
+      <button class="ans b" data-choice="right"><b>B</b>Prefer B<kbd>3</kbd></button>
+      <button class="ans ns" data-choice="unsure">Not sure<kbd>4</kbd></button>
+    </div>
+  </div>
+
+  <div id="finished" hidden class="hero">
+    <h1>Thank you! <span>You taught the robot something.</span></h1>
+    <p>You have answered every available pair for this point of view. You can try the other one, or come back when there are new clips.</p>
+    <p><button class="ghost" id="switch-profile">Choose another point of view</button></p>
+  </div>
+</section>
+
+<!-- ============================ LAB ============================ -->
+<section id="view-lab" class="view">
+  <div class="section-head"><h2>Simulation Lab</h2>
+    <p class="muted">Researcher view: it <b>reveals</b> which behaviour made each clip and what it did. Do not use it with participants.</p></div>
+  <div class="toolbar"><label>Scenario <select id="lab-scenario"></select></label></div>
+  <p id="lab-scenario-text" class="muted"></p>
+  <div id="lab-grid" class="lab-grid"></div>
+</section>
+
+<!-- ============================ DNA ============================ -->
+<section id="view-dna" class="view">
+  <div class="section-head"><h2>Preference DNA</h2>
+    <p class="muted">How often people chose the clip that is higher on each axis, using only pairs that contrast that axis.
+      These are raw vote shares from real participants with their 95 % interval — not a reward model, and nothing is filled in by hand.</p></div>
+  <div id="dna-body"></div>
+</section>
+
+<!-- ============================ LEARNING ============================ -->
+<section id="view-learning" class="view">
+  <div class="section-head"><h2>Learning Lab</h2>
+    <p class="muted">How much feedback has been collected and how the reward model is doing.</p></div>
+  <div id="learning-body"></div>
+</section>
+
+<!-- ============================ BEFORE & AFTER ============================ -->
+<section id="view-ba" class="view">
+  <div class="section-head"><h2>Before &amp; After</h2>
+    <p class="muted">The original assistive policy next to the policies trained with human feedback.</p></div>
+  <div id="ba-body"></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
