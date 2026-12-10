@@ -1,0 +1,71 @@
+{
+  "seeds": {
+    "1M": "1_000_000+ (100 episodes)",
+    "3M": "3_000_000+ (100 episodes)",
+    "6M": "6_000_000+ (200 episodes)"
+  },
+  "this_model": {
+    "3M": {
+      "folder": "results/diagnostics/assist_conf_dagger_s2_r4_20261210-004626",
+      "episodes": 100,
+      "collisions_per_episode": 0.03,
+      "collisions_per_100m": 0.2,
+      "episodes_with_collision": 2,
+      "person_collisions": 0,
+      "stuck_events_2s": 0,
+      "metres_driven": 1522.7,
+      "help": "72/75",
+      "falls_alerted": "18/18"
+    },
+    "1M": {
+      "folder": "results/diagnostics/assist_dagger_s2_r4_20261210-001738",
+      "episodes": 100,
+      "collisions_per_episode": 0.03,
+      "collisions_per_100m": 0.2,
+      "episodes_with_collision": 3,
+      "person_collisions": 3,
+      "stuck_events_2s": 0,
+      "metres_driven": 1520.1,
+      "help": "77/81",
+      "falls_alerted": "24/25"
+    },
+    "6M": {
+      "folder": "results/diagnostics/assist_fin_daggers2_6M_20261210-110601",
+      "episodes": 200,
+      "collisions_per_episode": 0.01,
+      "collisions_per_100m": 0.06,
+      "episodes_with_collision": 2,
+      "person_collisions": 2,
+      "stuck_events_2s": 0,
+      "metres_driven": 3116.9,
+      "help": "155/165",
+      "falls_alerted": "33/35"
+    }
+  },
+  "scripted_controller_same_seeds": {
+    "3M": {
+      "folder": "results/diagnostics/assist_conf_scripted_20261210-004550",
+      "episodes": 100,
+      "collisions_per_episode": 0.02,
+      "collisions_per_100m": 0.13,
+      "episodes_with_collision": 1,
+      "person_collisions": 0,
+      "stuck_events_2s": 0,
+      "metres_driven": 1518.1,
+      "help": "73/78",
+      "falls_alerted": "17/17"
+    },
+    "6M": {
+      "folder": "results/diagnostics/assist_fin_scripted_6M_20261210-110410",
+      "episodes": 200,
+      "collisions_per_episode": 0.015,
+      "collisions_per_100m": 0.1,
+      "episodes_with_collision": 3,
+      "person_collisions": 2,
+      "stuck_events_2s": 0,
+      "metres_driven": 3096.9,
+      "help": "153/162",
+      "falls_alerted": "35/36"
+    }
+  }
+}

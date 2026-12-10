@@ -1,0 +1,75 @@
+diff --git a/housekeeper/scripts/train_ppo_curriculum.py b/housekeeper/scripts/train_ppo_curriculum.py
+index 65fd169..7a8bd18 100644
+--- a/housekeeper/scripts/train_ppo_curriculum.py
++++ b/housekeeper/scripts/train_ppo_curriculum.py
+@@ -9,6 +9,8 @@ Usage (from the HouseKeeperAI folder, with the .venv activated):
+ 
+ To move the robot with a trained low-level policy instead of the scripted one:
+     add  --nav-model models/nav/curr_s3/final_model.zip  (also when resuming or evaluating)
++    The waypoint distance (lookahead) is read from controller.json next to the model (0.4 m for
++    dagger_s2_r4 and dagger_ppo_s2); --nav-lookahead overrides it.
+ 
+ Stop it with Ctrl+C: the model is saved before exiting.
+ 
+@@ -42,7 +44,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+ 
+ from housekeeper.envs.assist_env import AssistEnv
+ from housekeeper.envs.behaviors import Action
+-from housekeeper.envs.controllers import PolicyController
++from housekeeper.rl.nav_model import load_nav_controller
+ from housekeeper.envs.person import PersonConfig
+ 
+ _NO_FALLS = {"fall_rate_walking": 0.0, "fall_rate_standing": 0.0}
+@@ -91,17 +93,18 @@ class CurriculumAssistEnv(AssistEnv):
+         return obs, reward, terminated, truncated, info
+ 
+ 
+-def make_controller(nav_model: str | None):
++def make_controller(nav_model: str | None, nav_lookahead: float | None = None):
+     if nav_model is None:
+         return None   # AssistEnv uses the scripted controller
+-    policy = PPO.load(nav_model, device="cpu")
+-    return PolicyController(lambda obs: policy.predict(obs, deterministic=True)[0])
++    # the lookahead comes from controller.json next to the model unless --nav-lookahead is given
++    return load_nav_controller(nav_model, nav_lookahead)
+ 
+ 
+-def make_env(seed: int, stage: int, monitor_file: str, nav_model: str | None):
++def make_env(seed: int, stage: int, monitor_file: str, nav_model: str | None,
++             nav_lookahead: float | None = None):
+     def _init():
+         torch.set_num_threads(1)
+-        env = CurriculumAssistEnv(stage=stage, controller=make_controller(nav_model))
++        env = CurriculumAssistEnv(stage=stage, controller=make_controller(nav_model, nav_lookahead))
+         env.action_space.seed(seed)
+         return Monitor(env, monitor_file, info_keywords=(*OUTCOMES, "stage"))
+     return _init
+@@ -218,7 +221,7 @@ class CurriculumCallback(BaseCallback):
+ def evaluate(args, latest: Path) -> None:
+     model = PPO.load(latest, device="cpu")
+     stage = len(STAGES) if args.stage is None else args.stage
+-    env = CurriculumAssistEnv(stage=stage - 1, controller=make_controller(args.nav_model),
++    env = CurriculumAssistEnv(stage=stage - 1, controller=make_controller(args.nav_model, args.nav_lookahead),
+                               render_mode="human" if args.render else None)
+     episodes, returns, actions = [], [], Counter()
+     for episode in range(args.episodes):
+@@ -267,6 +270,9 @@ def parse_args() -> argparse.Namespace:
+     parser.add_argument("--checkpoint-every", type=int, default=100_000)
+     parser.add_argument("--n-steps", type=int, default=256, help="PPO steps per env and update")
+     parser.add_argument("--nav-model", default=None, help="trained low-level policy (.zip)")
++    parser.add_argument("--nav-lookahead", type=float, default=None,
++                        help="waypoint distance [m]; default: the one in controller.json next to --nav-model "
++                             "(0.4 for dagger_s2_r4 / dagger_ppo_s2; 1.0 if the model has no controller.json)")
+     parser.add_argument("--out", type=Path, default=Path("."), help="folder for models/ and logs/")
+     parser.add_argument("--eval", action="store_true", help="evaluate instead of training")
+     parser.add_argument("--episodes", type=int, default=50, help="with --eval")
+@@ -301,7 +307,8 @@ def main() -> None:
+ 
+     # A resumed run must not repeat the same episodes.
+     seed = args.seed + int(time.time()) % 100_000 if args.resume else args.seed
+-    env_fns = [make_env(seed + i, stage, str(session / f"env{i}"), args.nav_model)
++    env_fns = [make_env(seed + i, stage, str(session / f"env{i}"), args.nav_model,
++                    args.nav_lookahead)
+                for i in range(args.n_envs)]
+     env = SubprocVecEnv(env_fns) if args.n_envs > 1 else DummyVecEnv(env_fns)
+     env.seed(seed)

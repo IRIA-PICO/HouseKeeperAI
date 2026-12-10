@@ -85,9 +85,16 @@ class PolicyController(LowLevelController):
 
     lookahead = 1.0   # NavEnv goals are 1..3.5 m away
 
-    def __init__(self, predict: Callable[[np.ndarray], np.ndarray]):
-        """predict(observation) -> action in [-1, 1]^2."""
+    def __init__(self, predict: Callable[[np.ndarray], np.ndarray], lookahead: float | None = None):
+        """predict(observation) -> action in [-1, 1]^2.
+
+        lookahead: metres along the path where the waypoint is placed. None keeps the class
+        default (1.0, what the NavEnv-trained policies expect); a policy trained with another
+        lookahead (e.g. DAgger: 0.4) must receive it here (see housekeeper/rl/nav_model.py).
+        """
         self.predict = predict
+        if lookahead is not None:
+            self.lookahead = float(lookahead)   # instance attribute shadows the class default
         self.reset()
 
     def reset(self) -> None:

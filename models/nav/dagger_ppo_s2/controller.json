@@ -1,0 +1,19 @@
+{
+  "observation_dim": 24,
+  "action_dim": 2,
+  "observation": "NavEnv observation, built by housekeeper.envs.nav_env.build_nav_observation: 16 LiDAR beams / 4 m, goal distance / 6, cos and sin of the bearing, v, w, bumper, previous action (2)",
+  "action": "[v, w] in [-1, 1]^2, scaled by housekeeper.envs.nav_env.action_to_velocity (max 0.6 m/s)",
+  "lookahead": 0.4,
+  "lookahead_note": "metres along the A* path where AssistEnv places the waypoint. MUST be 0.4: with 1.0 the model drives differently from what was validated",
+  "network": "SB3 PPO, MlpPolicy [64, 64], no VecNormalize, deterministic=True when driving",
+  "ignores_is_final": true,
+  "evaluated_with": "Lucia's frozen assistive PPO (models/ppo_curriculum/ppo01/latest.zip), lookahead 0.4, no gate or speed cap",
+  "final_test_used": false,
+  "name": "dagger_ppo_s2",
+  "role": "experimental alternative",
+  "provenance": "dagger_s2_r4 + ~103k steps of PPO inside AssistEnv with Lucia's assistive PPO frozen (only the navigation net trains; lr 3e-5, clip 0.1, log_std -2.0, 20k critic warm-up)",
+  "source_file": "runs/navppo_s2_20261210-094645/step_0102880/model.zip",
+  "sha256": "bc9f472a40cfb3e60f88c2776b9acc1e3ba384307be22981167a76e44f13f980",
+  "high_level_model_used_in_training_and_eval": "models/ppo_curriculum/ppo01/latest.zip",
+  "high_level_sha256": "afc1a1b81df2c5ad4dd51407c6025a62f70c9dc4a83b2becb35afc63439bbcbc"
+}

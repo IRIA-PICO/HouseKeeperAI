@@ -1,0 +1,71 @@
+{
+  "seeds": {
+    "1M": "1_000_000+ (100 episodes)",
+    "3M": "3_000_000+ (100 episodes)",
+    "6M": "6_000_000+ (200 episodes)"
+  },
+  "this_model": {
+    "3M": {
+      "folder": "results/diagnostics/assist_fin_navppo_3M_20261210-105123",
+      "episodes": 100,
+      "collisions_per_episode": 0.0,
+      "collisions_per_100m": 0.0,
+      "episodes_with_collision": 0,
+      "person_collisions": 0,
+      "stuck_events_2s": 0,
+      "metres_driven": 1375.0,
+      "help": "70/76",
+      "falls_alerted": "17/18"
+    },
+    "1M": {
+      "folder": "results/diagnostics/assist_fin_navppo_1M_20261210-105104",
+      "episodes": 100,
+      "collisions_per_episode": 0.01,
+      "collisions_per_100m": 0.07,
+      "episodes_with_collision": 1,
+      "person_collisions": 1,
+      "stuck_events_2s": 0,
+      "metres_driven": 1394.6,
+      "help": "72/81",
+      "falls_alerted": "24/25"
+    },
+    "6M": {
+      "folder": "results/diagnostics/assist_fin_navppo_6M_20261210-110630",
+      "episodes": 200,
+      "collisions_per_episode": 0.01,
+      "collisions_per_100m": 0.07,
+      "episodes_with_collision": 2,
+      "person_collisions": 1,
+      "stuck_events_2s": 0,
+      "metres_driven": 2835.6,
+      "help": "153/162",
+      "falls_alerted": "32/34"
+    }
+  },
+  "scripted_controller_same_seeds": {
+    "3M": {
+      "folder": "results/diagnostics/assist_conf_scripted_20261210-004550",
+      "episodes": 100,
+      "collisions_per_episode": 0.02,
+      "collisions_per_100m": 0.13,
+      "episodes_with_collision": 1,
+      "person_collisions": 0,
+      "stuck_events_2s": 0,
+      "metres_driven": 1518.1,
+      "help": "73/78",
+      "falls_alerted": "17/17"
+    },
+    "6M": {
+      "folder": "results/diagnostics/assist_fin_scripted_6M_20261210-110410",
+      "episodes": 200,
+      "collisions_per_episode": 0.015,
+      "collisions_per_100m": 0.1,
+      "episodes_with_collision": 3,
+      "person_collisions": 2,
+      "stuck_events_2s": 0,
+      "metres_driven": 3096.9,
+      "help": "153/162",
+      "falls_alerted": "35/36"
+    }
+  }
+}

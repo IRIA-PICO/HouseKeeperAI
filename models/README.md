@@ -31,6 +31,27 @@ Resultados en 200 tareas de validación (semillas 25000–25199), con persona.
 python -m housekeeper.scripts.demo_nav --model models\nav\curr_s3\final_model.zip --person
 ```
 
+### Navegación para usar con el asistente (DAgger) — los que usamos desde ahora
+
+Entrenados dentro de `AssistEnv` imitando al `ScriptedController` (DAgger). Mismas 24 observaciones y 2 acciones,
+pero **se usan con lookahead 0,4 m** (los de arriba, con 1,0 m). El lookahead va escrito en `controller.json`
+junto al modelo y `--nav-model` lo lee solo; `--nav-lookahead` lo cambia (avisa si no coincide).
+Resultados con el PPO asistencial congelado de Lucía (`ppo01`), 100 episodios por bloque de semillas
+(0 atascos en todos), `results.json` en cada carpeta:
+
+| Modelo | Ruta | Choques/episodio (semillas 3M / 1M / 6M) | Metros (3M / 1M) | Peticiones (3M) | Caídas avisadas (3M) |
+|---|---|---|---|---|---|
+| **`dagger_s2_r4` (referencia)** | `models/nav/dagger_s2_r4/final_model.zip` | 0,03 / 0,03 / 0,01 | 1523 / 1520 | 72/75 | 18/18 |
+| `dagger_ppo_s2` (alternativa experimental) | `models/nav/dagger_ppo_s2/final_model.zip` | 0,00 / 0,01 / 0,01 | 1375 / 1395 | 70/76 | 17/18 |
+| `ScriptedController` (referencia) | — | 0,02 / — / 0,01 | 1518 / — | 73/78 | 17/17 |
+
+`dagger_ppo_s2` = `dagger_s2_r4` + ~103k pasos de PPO en `AssistEnv` con `ppo01` congelado: trayectorias un 8–9 % más cortas,
+sin menos choques. Las semillas 40000+ (test final) no se han usado.
+
+```bat
+python -m housekeeper.scripts.train_ppo_curriculum --run ppo02 --resume --timesteps 700000 --nav-model models/nav/dagger_s2_r4/final_model.zip
+```
+
 ## HIGH-LEVEL: asistente (Lucía)
 
 Reciben 41 valores y eligen una de 7 acciones. No conducen: de eso se encarga el controlador.

@@ -1,0 +1,21 @@
+{
+  "student": "runs\\bcppo_s2_20261209-005347\\final_model.zip",
+  "demos": "data\\demos\\demos_200_20261204-184231",
+  "name": "dagger_s2",
+  "rounds": 4,
+  "episodes_per_round": 60,
+  "epochs": 30,
+  "learning_rate": 0.0003,
+  "batch_size": 256,
+  "lookahead": 0.4,
+  "beta": [
+    0.0
+  ],
+  "weight_pre_collision": 3.0,
+  "weight_hard": 2.0,
+  "val_every": 7,
+  "workers": 4,
+  "eval_episodes": 100,
+  "high_model": "models/ppo_curriculum/ppo01/latest.zip",
+  "seed": 0
+}
