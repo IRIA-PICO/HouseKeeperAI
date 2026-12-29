@@ -16,7 +16,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "val"
   },
   {
@@ -40,7 +40,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "val"
   },
   {
@@ -95,7 +95,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "test"
   },
   {
@@ -122,7 +122,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {
@@ -133,7 +133,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {
@@ -173,7 +173,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "misleading: a wall separates them, so approaching looks like leaving",
     "split": "test"
   },
   {
@@ -193,7 +193,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "misleading: a wall separates them, so approaching looks like leaving",
     "split": "test"
   },
   {
@@ -213,7 +213,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "misleading: a wall separates them, so approaching looks like leaving",
     "split": "test"
   },
   {
@@ -224,7 +224,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "test"
   },
   {
@@ -259,7 +259,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "test"
   },
   {
@@ -323,7 +323,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {
@@ -369,7 +369,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {
@@ -380,7 +380,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "no visible difference (robot at the dock or 1 m from it)",
     "split": "test"
   },
   {
@@ -400,7 +400,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "test"
   },
   {
@@ -440,7 +440,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {
@@ -502,7 +502,7 @@
       }
     },
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "test"
   },
   {
@@ -697,7 +697,7 @@
     "dimension": "general",
     "contrast": {},
     "human_event_match": 1.0,
-    "exclusion": null,
+    "exclusion": "looks the same as another pair of the scenario",
     "split": "train"
   },
   {

@@ -188,9 +188,11 @@ def main() -> None:
         run_jobs([(by_id[metas[t]["scenario_id"]], metas[t]["behaviour_id"], str(scratch), t, True) for t in missing],
                  args.workers)
         for t in todo:
-            old = np.load(all_dir / "trajectories" / f"{t}.npz")
-            new = np.load(scratch / "trajectories" / f"{t}.npz")
-            if not all(np.array_equal(old[k], new[k]) for k in old.files):
+            # closed before moving: Windows does not move a file that is still open
+            with np.load(all_dir / "trajectories" / f"{t}.npz") as old, \
+                    np.load(scratch / "trajectories" / f"{t}.npz") as new:
+                same = all(np.array_equal(old[k], new[k]) for k in old.files)
+            if not same:
                 raise SystemExit(f"{t}: the rendered clip differs from the simulated one")
             for sub, suffix in (("trajectories", "npz"), ("trajectories", "json"), ("videos", "mp4")):
                 (args.set / sub).mkdir(parents=True, exist_ok=True)
