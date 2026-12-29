@@ -20,6 +20,10 @@ Metrics of one episode (see run_episode):
     line_blocked         the straight line start -> goal crosses a wall, furniture or
                          an obstacle at the start (the robot has to go around)
     mean_speed           m/s, distance_travelled / episode time (low = hesitant or stuck)
+    min_clearance        m, smallest free gap seen by the LiDAR between hull and anything
+    near_fraction        share of steps with a free gap below NEAR_CLEARANCE
+    action_change        mean squared change of the action per step (lower = smoother)
+    door_task            start and goal on different sides of a hall wall (needs a door)
     reward_<term>        sum of each reward term, to see which one dominates
 
 Summary metrics (see summarize) include the collision-free success rate (goal
@@ -38,8 +42,12 @@ from pathlib import Path
 
 import numpy as np
 
+from housekeeper.robot.hk01 import HULL_RADIUS, LIDAR_SITE_RADIUS
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = PROJECT_ROOT / "results"
+NEAR_CLEARANCE = 0.10          # m of free gap
+HALL_WALLS_Y = (-1.2, 1.2)     # the two walls with doorways, see assets/scenes/house.xml
 
 
 def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
@@ -48,6 +56,9 @@ def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
     policy.reset(env, seed=seed)
     position = np.array(info["robot_pose"][:2])
     blocked = line_blocked(env, position)
+    door = any((position[1] - y) * (env.goal[1] - y) < 0 for y in HALL_WALLS_Y)
+    previous_action = np.zeros(2)
+    clearances, action_changes = [], []
     total_reward, distance, person_collisions = 0.0, 0.0, 0
     term_sums: dict[str, float] = defaultdict(float)
     terminated = truncated = False
@@ -55,6 +66,10 @@ def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
         action = policy.act(obs, env)
         obs, reward, terminated, truncated, info = env.step(action)
         total_reward += reward
+        clipped = np.clip(np.asarray(action, dtype=float), -1.0, 1.0)
+        action_changes.append(float(np.sum((clipped - previous_action) ** 2)))
+        previous_action = clipped
+        clearances.append(info["min_lidar"] + LIDAR_SITE_RADIUS - HULL_RADIUS)
         for name, value in info.get("reward_terms", {}).items():
             term_sums[name] += value
         new_position = np.array(info["robot_pose"][:2])
@@ -76,6 +91,10 @@ def run_episode(env, policy, seed: int, options: dict | None = None) -> dict:
         "initial_path_length": info["initial_path_length"],
         "line_blocked": blocked,
         "mean_speed": distance / max(info["elapsed_time"], 1e-9),
+        "min_clearance": min(clearances),
+        "near_fraction": float(np.mean(np.array(clearances) < NEAR_CLEARANCE)),
+        "action_change": float(np.mean(action_changes)),
+        "door_task": door,
         **{f"reward_{name}": value for name, value in term_sums.items()},
     }
 
@@ -122,7 +141,15 @@ def summarize(results: list[dict]) -> dict:
             summary["blocked_success_rate"] = float(successes[blocked].mean())
             summary["blocked_collision_free_success_rate"] = float((successes & ~collided)[blocked].mean())
             summary["blocked_collision_rate"] = float(collided[blocked].mean())
-    for key in ("episode_reward", "episode_length", "distance_travelled", "mean_speed"):
+    if "door_task" in results[0]:
+        doors = column("door_task").astype(bool)
+        summary["door_episodes"] = int(doors.sum())
+        if doors.any():
+            summary["door_success_rate"] = float(successes[doors].mean())
+            summary["door_collision_free_success_rate"] = float((successes & ~collided)[doors].mean())
+            summary["door_collision_rate"] = float(collided[doors].mean())
+    for key in ("episode_reward", "episode_length", "distance_travelled", "mean_speed",
+                "min_clearance", "near_fraction", "action_change"):
         if key not in results[0]:
             continue
         summary[f"{key}_mean"] = float(column(key).mean())
@@ -157,6 +184,15 @@ def format_summary(name: str, summary: dict) -> str:
                      f"{100 * summary['blocked_success_rate']:.1f} %, collision-free "
                      f"{100 * summary['blocked_collision_free_success_rate']:.1f} %, collision "
                      f"{100 * summary['blocked_collision_rate']:.1f} %")
+    if "min_clearance_mean" in summary:
+        lines.append(f"   min clearance       {100 * summary['min_clearance_mean']:7.1f} cm (mean of episodes)")
+        lines.append(f"   time closer 10 cm   {100 * summary['near_fraction_mean']:7.1f} % of steps")
+        lines.append(f"   action change       {summary['action_change_mean']:7.3f} (lower = smoother)")
+    if summary.get("door_episodes"):
+        lines.append(f"   door tasks   ({summary['door_episodes']:3d})  success "
+                     f"{100 * summary['door_success_rate']:.1f} %, collision-free "
+                     f"{100 * summary['door_collision_free_success_rate']:.1f} %, collision "
+                     f"{100 * summary['door_collision_rate']:.1f} %")
     return "\n".join(lines)
 
 

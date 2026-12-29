@@ -1,0 +1,8 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'
+/v/*
+  Cache-Control: public, max-age=604800

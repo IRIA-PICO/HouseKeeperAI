@@ -1,0 +1,152 @@
+{
+  "label": "dagger_s3_r1",
+  "nav_model": "runs\\dagger_s3_20261209-212839\\round_01\\model.zip",
+  "episodes": 100,
+  "collisions": 2,
+  "collisions_per_episode": 0.02,
+  "episodes_with_collision": 2,
+  "metres_driven": 1462.8,
+  "moving_minutes": 63.4,
+  "driving_minutes": 72.9,
+  "stuck_events_2s": 0,
+  "stalled_seconds": 0.9,
+  "mean_help_delivery_rate": 0.9259259259259259,
+  "person_collisions": 2,
+  "collisions_per_100m": 0.14,
+  "collisions_per_moving_minute": 0.032,
+  "by_category": {
+    "person": 2
+  },
+  "by_side": {
+    "side": 1,
+    "back": 1
+  },
+  "by_visibility": {
+    "between_beams": 2
+  },
+  "by_action": {
+    "APPROACH": {
+      "collisions": 1,
+      "moving_minutes": 27.8,
+      "metres": 631.3,
+      "per_100m": 0.16,
+      "per_moving_minute": 0.036
+    },
+    "FOLLOW": {
+      "collisions": 0,
+      "moving_minutes": 31.1,
+      "metres": 741.8,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "MOVE_AWAY": {
+      "collisions": 1,
+      "moving_minutes": 3.4,
+      "metres": 66.3,
+      "per_100m": 1.51,
+      "per_moving_minute": 0.295
+    },
+    "OFFER_HELP": {
+      "collisions": 0,
+      "moving_minutes": 0.2,
+      "metres": 5.2,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "RETURN_HOME": {
+      "collisions": 0,
+      "moving_minutes": 0.9,
+      "metres": 17.3,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    }
+  },
+  "by_zone": {
+    "door": {
+      "collisions": 0,
+      "moving_minutes": 15.6,
+      "metres": 355.7,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "door+tight": {
+      "collisions": 0,
+      "moving_minutes": 0.0,
+      "metres": 1.0,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "hall": {
+      "collisions": 0,
+      "moving_minutes": 22.8,
+      "metres": 558.9,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "hall+tight": {
+      "collisions": 0,
+      "moving_minutes": 2.2,
+      "metres": 49.7,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "room": {
+      "collisions": 2,
+      "moving_minutes": 20.6,
+      "metres": 456.6,
+      "per_100m": 0.44,
+      "per_moving_minute": 0.097
+    },
+    "room+tight": {
+      "collisions": 0,
+      "moving_minutes": 2.0,
+      "metres": 40.9,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    }
+  },
+  "median_abs_v_at_hit": 0.19974387193205242,
+  "median_abs_w_at_hit": 1.0267589711790892,
+  "median_beam_reading_at_hit": 0.15587589208317812,
+  "median_beam_min_last_1s": 0.15587589208317812,
+  "median_distance_to_person_at_hit": 0.8085747791978821,
+  "waypoint": {
+    "records_with_waypoint": 2,
+    "median_distance": 0.38009770633270445,
+    "median_abs_bearing_deg": 52.401017288223784,
+    "share_waypoint_jumped_last_1s": 0.0,
+    "share_corner_ahead_over_45deg": 0.0,
+    "share_waypoint_is_final": 0.0,
+    "share_within_2s_of_action_change": 1.0
+  },
+  "all_driving_ticks": {
+    "ticks": 43722,
+    "waypoint_distance_percentiles_10_50_90": [
+      0.28,
+      0.359,
+      0.398
+    ],
+    "share_waypoint_closer_than_0.15m": 0.03995700105210192,
+    "share_waypoint_closer_than_0.25m": 0.0929280453776131,
+    "share_waypoint_closer_than_0.5m": 1.0,
+    "share_waypoint_at_1m_or_more": 0.0,
+    "median_abs_bearing_deg": 4.163276948841288,
+    "share_bearing_over_45deg": 0.15102236860161933,
+    "share_waypoint_jumped_last_1s": 0.15113672750560359,
+    "share_corner_ahead_over_45deg": 0.03526828598874708,
+    "share_waypoint_is_final": 0.059329399387036276
+  },
+  "falls": {
+    "total": 25,
+    "alerted": 24,
+    "got_up_unreported": 0,
+    "still_lying_at_episode_end": 5,
+    "median_seconds_to_alert": 2.0,
+    "median_distance_at_onset": 1.7088206374361594
+  },
+  "help": {
+    "requests": 81,
+    "delivered": 75,
+    "ignored": 0
+  }
+}

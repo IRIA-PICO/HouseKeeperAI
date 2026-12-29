@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from stable_baselines3 import PPO
 
 from housekeeper.envs.nav_env import NavEnv
@@ -61,3 +62,31 @@ def test_evaluation_reports_the_ablation_metrics():
     assert summary["collision_free_success_rate"] <= summary["success_rate"]
     assert 0 <= summary["person_collision_rate"] <= summary["collision_rate"]
     assert summary["mean_speed_mean"] > 0
+
+
+def test_proximity_options_change_only_the_proximity_weights():
+    weights = tiny_config(proximity_penalty=-0.2, proximity_distance=0.3).env_kwargs["reward_weights"]
+    expected = {**vars(NavRewardWeights()), "proximity": -0.2, "proximity_distance": 0.3}
+    assert vars(weights) == expected
+    with pytest.raises(ValueError):
+        tiny_config(proximity_penalty=0.1).resolve()
+    with pytest.raises(ValueError):
+        tiny_config(proximity_distance=0.0).resolve()
+
+
+def test_evaluation_reports_clearance_smoothness_and_doors():
+    env = NavEnv(include_person=True)
+    results = evaluate(env, make_policy("greedy"), episodes=8, first_seed=10_000)
+    env.close()
+    summary = summarize(results)
+    assert all(r["min_clearance"] >= 0 and 0 <= r["near_fraction"] <= 1 for r in results)
+    assert summary["action_change_mean"] >= 0
+    assert 0 <= summary["door_episodes"] <= 8
+
+
+def test_resuming_uses_the_requested_seed_not_the_one_stored_in_the_model(tmp_path):
+    base = train(tiny_config(seed=0, eval_freq=10_000), runs_dir=tmp_path)
+    resumed = train(tiny_config(seed=3, eval_freq=10_000), resume_from=str(base / "final_model.zip"),
+                    runs_dir=tmp_path)
+    done_before = PPO.load(base / "final_model.zip").num_timesteps
+    assert PPO.load(resumed / "final_model.zip").seed == 3 + done_before

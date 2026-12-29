@@ -128,3 +128,33 @@ def test_server_hides_behaviour_and_saves_answers(tmp_path):
         assert json.loads(urllib.request.urlopen(f"{base}/api/learning").read())["judgments"] == 0   # synthetic not counted
     finally:
         server.shutdown()
+
+
+# --------------------------------------------------------------------------- #
+#  Clips for outside participants (rlhf_make_set)
+# --------------------------------------------------------------------------- #
+def _clip(distance, offers=0, help_at=None, n=12):
+    delivered = np.zeros(n)
+    if help_at is not None:
+        delivered[help_at] = 1
+    meta = _meta("t", "s", "b", {}, distance=distance)
+    meta["summary"]["unwanted_offers"] = offers
+    return meta, {"info_distance_to_person": np.full(n, distance), "info_help_delivered": delivered}
+
+
+def test_participant_pairs_ask_about_taste_and_not_about_duty():
+    from housekeeper.scripts.rlhf_make_set import judge
+    check = lambda a, b: judge(a[0], b[0], a[1], b[1])[0]   # noqa: E731
+    assert check(_clip(1.0), _clip(2.5)) is None
+    assert check(_clip(1.0), _clip(1.2)) == "no visible difference"
+    assert check(_clip(1.0), _clip(1.2, offers=3)) is None                       # captioned offers are visible
+    assert check(_clip(1.0, help_at=2), _clip(2.5, help_at=8)) == "help delivered at different times"
+    assert check(_clip(1.0, help_at=2), _clip(2.5)) == "help delivered at different times"
+
+
+def test_participant_scenarios_keep_lucias_ids_seeds_and_start():
+    from housekeeper.scripts.rlhf_make_set import SOURCE, participant_scenarios
+    for ours, hers in zip(participant_scenarios(), load_scenarios(SOURCE), strict=True):
+        assert (ours.id, ours.seed, ours.person_spot, ours.person_state, ours.robot_pose, ours.num_obstacles) == \
+               (hers.id, hers.seed, hers.person_spot, hers.person_state, hers.robot_pose, hers.num_obstacles)
+        assert ours.description.startswith("La persona")

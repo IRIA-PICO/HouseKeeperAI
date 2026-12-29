@@ -1,0 +1,157 @@
+{
+  "label": "dagger_s3_r0",
+  "nav_model": "runs\\dagger_s3_20261209-212839\\round_00\\model.zip",
+  "episodes": 100,
+  "collisions": 16,
+  "collisions_per_episode": 0.16,
+  "episodes_with_collision": 14,
+  "metres_driven": 1828.8,
+  "moving_minutes": 68.4,
+  "driving_minutes": 69.9,
+  "stuck_events_2s": 0,
+  "stalled_seconds": 0.1,
+  "mean_help_delivery_rate": 0.9397590361445783,
+  "person_collisions": 3,
+  "collisions_per_100m": 0.87,
+  "collisions_per_moving_minute": 0.234,
+  "by_category": {
+    "obstacle": 12,
+    "person": 3,
+    "wall": 1
+  },
+  "by_side": {
+    "side": 8,
+    "front": 7,
+    "back": 1
+  },
+  "by_visibility": {
+    "on_beam": 11,
+    "between_beams": 3,
+    "not_visible": 2
+  },
+  "by_action": {
+    "APPROACH": {
+      "collisions": 11,
+      "moving_minutes": 28.7,
+      "metres": 793.8,
+      "per_100m": 1.39,
+      "per_moving_minute": 0.383
+    },
+    "FOLLOW": {
+      "collisions": 4,
+      "moving_minutes": 30.1,
+      "metres": 876.4,
+      "per_100m": 0.46,
+      "per_moving_minute": 0.133
+    },
+    "MOVE_AWAY": {
+      "collisions": 0,
+      "moving_minutes": 8.5,
+      "metres": 134.7,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "OFFER_HELP": {
+      "collisions": 0,
+      "moving_minutes": 0.4,
+      "metres": 9.4,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "RETURN_HOME": {
+      "collisions": 1,
+      "moving_minutes": 0.7,
+      "metres": 13.5,
+      "per_100m": 7.38,
+      "per_moving_minute": 1.496
+    }
+  },
+  "by_zone": {
+    "door": {
+      "collisions": 1,
+      "moving_minutes": 15.1,
+      "metres": 415.3,
+      "per_100m": 0.24,
+      "per_moving_minute": 0.066
+    },
+    "door+tight": {
+      "collisions": 0,
+      "moving_minutes": 0.0,
+      "metres": 0.3,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "hall": {
+      "collisions": 3,
+      "moving_minutes": 20.1,
+      "metres": 658.9,
+      "per_100m": 0.46,
+      "per_moving_minute": 0.149
+    },
+    "hall+tight": {
+      "collisions": 0,
+      "moving_minutes": 0.7,
+      "metres": 14.6,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "room": {
+      "collisions": 8,
+      "moving_minutes": 31.5,
+      "metres": 718.5,
+      "per_100m": 1.11,
+      "per_moving_minute": 0.254
+    },
+    "room+tight": {
+      "collisions": 4,
+      "moving_minutes": 1.0,
+      "metres": 21.2,
+      "per_100m": 18.89,
+      "per_moving_minute": 3.96
+    }
+  },
+  "median_abs_v_at_hit": 0.2992881530944572,
+  "median_abs_w_at_hit": 1.3169699398415098,
+  "median_beam_reading_at_hit": 0.2446837345361752,
+  "median_beam_min_last_1s": 0.018902938095657212,
+  "median_distance_to_person_at_hit": 1.8569267097856879,
+  "waypoint": {
+    "records_with_waypoint": 16,
+    "median_distance": 0.1163142621569041,
+    "median_abs_bearing_deg": 52.09961176155076,
+    "share_waypoint_jumped_last_1s": 0.125,
+    "share_corner_ahead_over_45deg": 0.5625,
+    "share_waypoint_is_final": 0.0,
+    "share_within_2s_of_action_change": 0.5
+  },
+  "all_driving_ticks": {
+    "ticks": 41917,
+    "waypoint_distance_percentiles_10_50_90": [
+      0.341,
+      0.35,
+      0.398
+    ],
+    "share_waypoint_closer_than_0.15m": 0.026409332728964383,
+    "share_waypoint_closer_than_0.25m": 0.0547987689958728,
+    "share_waypoint_closer_than_0.5m": 1.0,
+    "share_waypoint_at_1m_or_more": 0.0,
+    "median_abs_bearing_deg": 18.039993048278323,
+    "share_bearing_over_45deg": 0.22487296323687286,
+    "share_waypoint_jumped_last_1s": 0.19643581363170073,
+    "share_corner_ahead_over_45deg": 0.02003960207075888,
+    "share_waypoint_is_final": 0.054512488966290525
+  },
+  "falls": {
+    "total": 26,
+    "alerted": 24,
+    "got_up_unreported": 0,
+    "still_lying_at_episode_end": 6,
+    "median_seconds_to_alert": 2.0,
+    "median_distance_at_onset": 1.5361219133834556
+  },
+  "help": {
+    "requests": 83,
+    "delivered": 78,
+    "ignored": 0
+  }
+}

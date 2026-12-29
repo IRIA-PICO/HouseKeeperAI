@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Panel de votos</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin"><main>
+<h1>Panel de votos</h1>
+<form id="login"><label for="key">Clave de investigadora</label><input id="key" type="password" autocomplete="current-password" required><button class="main">Entrar</button><p id="msg" role="alert"></p></form>
+<div id="panel" hidden>
+  <button id="refresh">Actualizar</button> <button id="export">Descargar CSV</button>
+  <p id="summary" class="lead"></p>
+  <h2>Por perfil</h2><div class="scroll"><table id="profiles"></table></div>
+  <h2>Por escenario (votos reales)</h2><div class="scroll"><table id="scenarios"></table></div>
+  <h2>Por participante</h2><p class="muted">Marcar como prueba no borra nada: solo cambia la etiqueta en el CSV.</p><div class="scroll"><table id="participants"></table></div>
+</div>
+</main><script src="/admin.js"></script></body></html>

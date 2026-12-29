@@ -1,0 +1,56 @@
+
+== Totals ==
+episodes                               300           300           300
+metres                              4640.6        4699.7        4329.9
+tasks_completed                        291           300           284
+help_delivered                         229           238           226
+help_requests                          243           253           244
+falls_alerted                           62            62            58
+falls                                   65            65            62
+metres_per_completed_task            15.95         15.67         15.25
+metres_per_episode                   15.47         15.67         14.43
+decisions_per_episode                 60.0          60.0          60.0
+driving_s_total                    13131.8       13099.0       13389.5
+mean_abs_v_driving                   0.313         0.318         0.291
+detour_ratio_median                  0.874         1.013         1.056
+detour_ratio_n                          99           104            73
+pending_at_end                          16            17            20
+
+                                  scripted        dagger     daggerppo
+response_s_median fall                 1.7           1.7           1.7
+response_s_median help                 5.4           5.6           6.4
+response_s_mean fall                  3.42          3.34          3.78
+response_s_mean help                  7.78          7.58          9.11
+response_n fall                         62            62            58
+response_n help                        228           237           225
+action_share_of_decisions ALERT         0.017         0.019         0.018
+action_share_of_decisions APPROACH         0.346         0.345         0.351
+action_share_of_decisions FOLLOW         0.489          0.49         0.489
+action_share_of_decisions MOVE_AWAY         0.114         0.113         0.108
+action_share_of_decisions OFFER_HELP         0.024         0.023         0.025
+action_share_of_decisions RETURN_HOME          0.01          0.01         0.009
+action_share_of_decisions WAIT           0.0           0.0           0.0
+action_run_mean_s ALERT                1.7          1.72          1.65
+action_run_mean_s APPROACH            2.96          2.97          3.02
+action_run_mean_s FOLLOW              2.96          2.97          2.98
+action_run_mean_s MOVE_AWAY           1.59          1.56          1.55
+action_run_mean_s OFFER_HELP           1.0           1.0           1.0
+action_run_mean_s RETURN_HOME          1.24           1.2          1.28
+action_run_mean_s WAIT                 1.0           1.0           1.0
+
+== By action (metres | mean |v| | rad/m) ==
+APPROACH                     1870.5| 0.376|  1.4 1903.7| 0.378| 1.29 1730.1| 0.339| 1.38
+FOLLOW                       2371.2| 0.358| 0.92 2380.5| 0.363| 0.87 2245.5| 0.326|  0.9
+MOVE_AWAY                     194.5| 0.094|11.08  208.2| 0.106|10.64  174.0| 0.103|10.98
+OFFER_HELP                      7.1| 0.097|16.65    8.3| 0.111|14.39    6.0| 0.087|19.04
+RETURN_HOME                    41.2| 0.241| 4.27   45.9| 0.259| 3.91   37.1| 0.236|  3.9
+
+== Paired by seed against scripted (mean difference per episode, 95 % bootstrap CI) ==
+dagger        metres             +0.20  [+0.11, +0.28]
+dagger        help               +0.03  [+0.01, +0.05]
+dagger        falls_alerted      +0.00  [+0.00, +0.00]
+dagger        metres(same tasks)   +0.20  [+0.11, +0.28]  in 289 of 300 episodes
+daggerppo     metres             -1.04  [-1.18, -0.90]
+daggerppo     help               -0.01  [-0.03, +0.01]
+daggerppo     falls_alerted      -0.01  [-0.03, +0.00]
+daggerppo     metres(same tasks)   -0.98  [-1.11, -0.86]  in 287 of 300 episodes

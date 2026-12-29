@@ -1,0 +1,87 @@
+{
+  "label": "dagger",
+  "nav_model": "models/nav/dagger_s2_r4/final_model.zip",
+  "episodes": 300,
+  "first_seed": 6000000,
+  "metres": 4699.7,
+  "tasks_completed": 300,
+  "help_delivered": 238,
+  "help_requests": 253,
+  "falls_alerted": 62,
+  "falls": 65,
+  "metres_per_completed_task": 15.67,
+  "metres_per_episode": 15.67,
+  "decisions_per_episode": 60.0,
+  "driving_s_total": 13099.0,
+  "mean_abs_v_driving": 0.318,
+  "by_action": {
+    "APPROACH": {
+      "movements": 2009,
+      "driving_s": 5118.2,
+      "metres": 1903.7,
+      "mean_abs_v": 0.378,
+      "turned_rad_per_m": 1.29
+    },
+    "FOLLOW": {
+      "movements": 2337,
+      "driving_s": 6149.6,
+      "metres": 2380.5,
+      "mean_abs_v": 0.363,
+      "turned_rad_per_m": 0.87
+    },
+    "MOVE_AWAY": {
+      "movements": 941,
+      "driving_s": 1579.6,
+      "metres": 208.2,
+      "mean_abs_v": 0.106,
+      "turned_rad_per_m": 10.64
+    },
+    "OFFER_HELP": {
+      "movements": 85,
+      "driving_s": 73.1,
+      "metres": 8.3,
+      "mean_abs_v": 0.111,
+      "turned_rad_per_m": 14.39
+    },
+    "RETURN_HOME": {
+      "movements": 149,
+      "driving_s": 178.5,
+      "metres": 45.9,
+      "mean_abs_v": 0.259,
+      "turned_rad_per_m": 3.91
+    }
+  },
+  "action_share_of_decisions": {
+    "ALERT": 0.019,
+    "APPROACH": 0.345,
+    "FOLLOW": 0.49,
+    "MOVE_AWAY": 0.113,
+    "OFFER_HELP": 0.023,
+    "RETURN_HOME": 0.01,
+    "WAIT": 0.0
+  },
+  "action_run_mean_s": {
+    "ALERT": 1.72,
+    "APPROACH": 2.97,
+    "FOLLOW": 2.97,
+    "MOVE_AWAY": 1.56,
+    "OFFER_HELP": 1.0,
+    "RETURN_HOME": 1.2,
+    "WAIT": 1.0
+  },
+  "detour_ratio_median": 1.013,
+  "detour_ratio_n": 104,
+  "response_s_median": {
+    "help": 5.6,
+    "fall": 1.7
+  },
+  "response_s_mean": {
+    "help": 7.58,
+    "fall": 3.34
+  },
+  "response_n": {
+    "help": 237,
+    "fall": 62
+  },
+  "pending_at_end": 17
+}

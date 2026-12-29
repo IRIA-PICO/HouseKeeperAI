@@ -59,6 +59,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--obstacles", type=int, help="number of obstacles 0..6 (default random 3..6)")
     parser.add_argument("--collision-penalty", type=float,
                         help="reward of each new collision (default -2, the NavRewardWeights value)")
+    parser.add_argument("--proximity-penalty", type=float,
+                        help="penalty per step when touching distance (default -0.05)")
+    parser.add_argument("--proximity-distance", type=float,
+                        help="LiDAR reading in m where the penalty starts (default 0.15)")
     parser.add_argument("--lr", type=float, help=f"learning rate (default {d.learning_rate})")
     parser.add_argument("--n-steps", type=int, help=f"rollout steps per environment (default {d.n_steps})")
     parser.add_argument("--batch-size", type=int, help=f"minibatch size (default {d.batch_size})")

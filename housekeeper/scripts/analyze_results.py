@@ -33,7 +33,10 @@ COLUMNS = [("success_rate", "success", 100), ("collision_free_success_rate", "cf
            ("collisions_per_episode", "coll/ep", 1), ("mean_speed_mean", "speed", 1),
            ("time_to_goal_mean", "t_goal", 1), ("blocked_success_rate", "blk_success", 100),
            ("blocked_collision_free_success_rate", "blk_cf_succ", 100),
-           ("blocked_collision_rate", "blk_coll", 100)]
+           ("blocked_collision_rate", "blk_coll", 100),
+           ("door_collision_free_success_rate", "door_cf_succ", 100),
+           ("min_clearance_mean", "min_gap_cm", 100), ("near_fraction_mean", "near_10cm", 100),
+           ("action_change_mean", "act_change", 1)]
 
 
 def parse_value(text: str):

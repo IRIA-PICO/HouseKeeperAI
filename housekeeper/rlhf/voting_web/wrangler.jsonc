@@ -1,0 +1,11 @@
+{
+  "name": "teach-the-robot",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // only public/ is ever served; src/ (pairs, schema) stays on the server
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // database_id is filled in when the database is created (it is an identifier, not a credential)
+  "d1_databases": [{ "binding": "DB", "database_name": "housekeeper-votes", "database_id": "8ffbb0d1-b85d-4a9a-9fc1-c1acf6845a6b" }]
+}

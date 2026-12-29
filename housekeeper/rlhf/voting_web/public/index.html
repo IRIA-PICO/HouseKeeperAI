@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¿Qué robot prefieres en casa?</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<p id="test-banner" hidden>Modo prueba: estas respuestas no cuentan.</p>
+<main>
+<section id="intro">
+  <h1>¿Qué robot prefieres en casa?</h1>
+  <p class="lead">Verás parejas de vídeos cortos de un robot doméstico con una persona. En cada una, dinos cuál de los dos prefieres.</p>
+  <ul>
+    <li>Son <b>unas 18 comparaciones</b> de 12 segundos, entre 6 y 8 minutos.</li>
+    <li>No hay respuestas correctas ni incorrectas.</li>
+    <li>Los vídeos no tienen sonido y pueden gastar unos 30 MB: mejor con wifi.</li>
+  </ul>
+  <div class="note">
+    <p>Es un proyecto universitario de la Universidad de Deusto sobre robots que aprenden de las preferencias de las personas.</p>
+    <p>Participar es <b>voluntario y anónimo</b>. Guardamos tus respuestas, cuánto tardas y un código al azar. No pedimos ni guardamos tu nombre, tu correo ni tu dirección IP. Puedes dejarlo cuando quieras; lo que ya hayas contestado se conserva.</p>
+  </div>
+  <button class="main" id="begin">Quiero participar</button>
+</section>
+
+<section id="role" hidden>
+  <p class="muted">Antes de empezar, ponte en este lugar:</p>
+  <h1 id="role-title"></h1>
+  <p class="lead" id="role-text"></p>
+  <p>En cada pareja, los dos vídeos empiezan en la misma situación, vista desde arriba. Fíjate en lo que hace el robot y elige el que preferirías <b>desde ese punto de vista</b>, aunque no sea el tuyo en la vida real.</p>
+  <p>El robot es blanco y va sobre ruedas. Cuando la persona necesita ayuda, su ropa se vuelve naranja y aparece una marca roja sobre su cabeza.</p>
+  <button class="main" id="go">Ver los primeros vídeos</button>
+</section>
+
+<section id="trial" hidden>
+  <div class="progress"><div class="bar" role="progressbar" aria-label="Progreso" aria-valuemin="0"><i id="bar"></i></div><span id="count"></span></div>
+  <p id="reminder"></p>
+  <p id="situation"></p>
+  <div class="stage">
+    <figure id="fig-left"><video id="left" muted playsinline disablepictureinpicture></video><figcaption>A</figcaption></figure>
+    <figure id="fig-right"><video id="right" muted playsinline disablepictureinpicture></video><figcaption>B</figcaption></figure>
+  </div>
+  <div class="play"><button id="play">Reproducir</button><span id="status" role="status"></span></div>
+  <div class="answers" id="answers">
+    <button data-choice="left">Prefiero A</button>
+    <button data-choice="right">Prefiero B</button>
+    <button data-choice="equal" class="soft">Me gustan igual</button>
+    <button data-choice="unsure" class="soft">No lo tengo claro</button>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <h1>¡Gracias!</h1>
+  <p class="lead">Tus respuestas se han guardado. Ya puedes cerrar esta página.</p>
+  <p id="more-text">Si te apetece seguir, puedes hacer otra ronda con parejas que no has visto.</p>
+  <button class="main" id="more">Hacer otra ronda</button>
+</section>
+
+<section id="error" hidden>
+  <h1>No hemos podido conectar</h1>
+  <p class="lead" id="error-text"></p>
+  <button class="main" id="retry">Volver a intentarlo</button>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+{
+  "label": "dagger_s1_r0",
+  "nav_model": "runs\\dagger_s1_20261209-225640\\round_00\\model.zip",
+  "episodes": 100,
+  "collisions": 33,
+  "collisions_per_episode": 0.33,
+  "episodes_with_collision": 19,
+  "metres_driven": 1830.1,
+  "moving_minutes": 68.1,
+  "driving_minutes": 69.6,
+  "stuck_events_2s": 0,
+  "stalled_seconds": 0.3,
+  "mean_help_delivery_rate": 0.9397590361445783,
+  "person_collisions": 3,
+  "collisions_per_100m": 1.8,
+  "collisions_per_moving_minute": 0.485,
+  "by_category": {
+    "obstacle": 24,
+    "furniture": 4,
+    "person": 3,
+    "wall": 2
+  },
+  "by_side": {
+    "side": 17,
+    "front": 12,
+    "back": 4
+  },
+  "by_visibility": {
+    "on_beam": 32,
+    "between_beams": 1
+  },
+  "by_action": {
+    "APPROACH": {
+      "collisions": 20,
+      "moving_minutes": 29.1,
+      "metres": 801.2,
+      "per_100m": 2.5,
+      "per_moving_minute": 0.688
+    },
+    "FOLLOW": {
+      "collisions": 10,
+      "moving_minutes": 29.6,
+      "metres": 863.5,
+      "per_100m": 1.16,
+      "per_moving_minute": 0.338
+    },
+    "MOVE_AWAY": {
+      "collisions": 2,
+      "moving_minutes": 8.1,
+      "metres": 136.2,
+      "per_100m": 1.47,
+      "per_moving_minute": 0.247
+    },
+    "OFFER_HELP": {
+      "collisions": 0,
+      "moving_minutes": 0.4,
+      "metres": 9.7,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "RETURN_HOME": {
+      "collisions": 1,
+      "moving_minutes": 0.9,
+      "metres": 18.6,
+      "per_100m": 5.37,
+      "per_moving_minute": 1.083
+    }
+  },
+  "by_zone": {
+    "door": {
+      "collisions": 3,
+      "moving_minutes": 15.3,
+      "metres": 431.0,
+      "per_100m": 0.7,
+      "per_moving_minute": 0.196
+    },
+    "door+tight": {
+      "collisions": 0,
+      "moving_minutes": 0.1,
+      "metres": 1.4,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "hall": {
+      "collisions": 3,
+      "moving_minutes": 18.2,
+      "metres": 582.7,
+      "per_100m": 0.51,
+      "per_moving_minute": 0.165
+    },
+    "hall+tight": {
+      "collisions": 7,
+      "moving_minutes": 2.3,
+      "metres": 65.5,
+      "per_100m": 10.68,
+      "per_moving_minute": 3.046
+    },
+    "room": {
+      "collisions": 17,
+      "moving_minutes": 31.3,
+      "metres": 727.2,
+      "per_100m": 2.34,
+      "per_moving_minute": 0.544
+    },
+    "room+tight": {
+      "collisions": 3,
+      "moving_minutes": 1.0,
+      "metres": 22.3,
+      "per_100m": 13.45,
+      "per_moving_minute": 3.02
+    }
+  },
+  "median_abs_v_at_hit": 0.3098165981483827,
+  "median_abs_w_at_hit": 1.151218145506398,
+  "median_beam_reading_at_hit": 0.0328196353482236,
+  "median_beam_min_last_1s": 0.012933700026098371,
+  "median_distance_to_person_at_hit": 2.0743037325300406,
+  "waypoint": {
+    "records_with_waypoint": 30,
+    "median_distance": 0.1235513321173947,
+    "median_abs_bearing_deg": 73.22145107401556,
+    "share_waypoint_jumped_last_1s": 0.36666666666666664,
+    "share_corner_ahead_over_45deg": 0.5666666666666667,
+    "share_waypoint_is_final": 0.0,
+    "share_within_2s_of_action_change": 0.5454545454545454
+  },
+  "all_driving_ticks": {
+    "ticks": 41746,
+    "waypoint_distance_percentiles_10_50_90": [
+      0.34,
+      0.349,
+      0.395
+    ],
+    "share_waypoint_closer_than_0.15m": 0.0330570593589805,
+    "share_waypoint_closer_than_0.25m": 0.06762324534087098,
+    "share_waypoint_closer_than_0.5m": 1.0,
+    "share_waypoint_at_1m_or_more": 0.0,
+    "median_abs_bearing_deg": 16.85206880707522,
+    "share_bearing_over_45deg": 0.24397547070378,
+    "share_waypoint_jumped_last_1s": 0.20634312269438987,
+    "share_corner_ahead_over_45deg": 0.031739567862789246,
+    "share_waypoint_is_final": 0.05993388588128204
+  },
+  "falls": {
+    "total": 27,
+    "alerted": 23,
+    "got_up_unreported": 1,
+    "still_lying_at_episode_end": 7,
+    "median_seconds_to_alert": 2.0,
+    "median_distance_at_onset": 1.405979196911826
+  },
+  "help": {
+    "requests": 83,
+    "delivered": 78,
+    "ignored": 0
+  }
+}

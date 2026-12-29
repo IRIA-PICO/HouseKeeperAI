@@ -14,11 +14,11 @@ from pathlib import Path
 import imageio.v2 as imageio
 import mujoco
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from housekeeper.envs.actions import Action
 from housekeeper.envs.assist_env import AssistEnv
-from housekeeper.envs.person import PersonConfig
+from housekeeper.envs.person import PersonConfig, PersonState
 from housekeeper.rl.nav_model import load_nav_controller, read_controller_config
 from housekeeper.rlhf.assistants import Assistant, sha256_of
 from housekeeper.rlhf.contract import (INFO_FIELDS, ModelProvenance, TrajectoryMeta, new_id, save_json)
@@ -29,12 +29,31 @@ NO_FALLS = PersonConfig(fall_rate_walking=0.0, fall_rate_standing=0.0)   # clips
 VIDEO_SIZE = (640, 360)   # width, height
 VIDEO_FPS = 10            # one frame per 0.1 s control period: real time
 
+# Captions for participants: only what anybody in the room would notice, never the algorithm.
+PERSON_CAPTIONS = {PersonState.RESTING: "La persona está descansando", PersonState.WALKING: "La persona camina",
+                   PersonState.ASKING_HELP: "La persona pide ayuda", PersonState.SOLO_ACTIVITY: "La persona está a lo suyo"}
+OFFER_CAPTION = "El robot ofrece ayuda"
+
+
+def caption_font(size: int):
+    for name in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
+
 
 class FollowCamera:
-    """Free camera framing robot and person together, smoothed so the clip does not shake."""
+    """Free camera framing robot and person together, smoothed so the clip does not shake.
 
-    def __init__(self, env: AssistEnv):
-        self.env = env
+    captions=True (clips for outside participants) uses a wider frame, so heads are not cut, and writes what
+    the person is doing and when the robot offers help."""
+
+    def __init__(self, env: AssistEnv, captions: bool = False):
+        self.env, self.captions = env, captions
+        self.action: int | None = None    # current decision, set by run_clip
+        self.font = caption_font(20) if captions else None
         self.renderer = mujoco.Renderer(env.world.model, height=VIDEO_SIZE[1], width=VIDEO_SIZE[0])
         self.camera = mujoco.MjvCamera()
         self.camera.type = mujoco.mjtCamera.mjCAMERA_FREE
@@ -48,17 +67,36 @@ class FollowCamera:
         rx, ry, _ = world.robot.true_pose()
         px, py = world.person.position
         center = np.array([(rx + px) / 2, (ry + py) / 2])
-        distance = float(np.clip(3.5 + 0.7 * np.hypot(rx - px, ry - py), 5.0, 11.0))
+        separation = np.hypot(rx - px, ry - py)
+        distance = float(np.clip(3.5 + 0.7 * separation, 5.0, 11.0))
+        if self.captions:
+            distance = float(np.clip(4.8 + 0.95 * separation, 6.2, 13.5))
         if self.center is None:
             self.center, self.distance = center, distance
         self.center += 0.08 * (center - self.center)
         self.distance += 0.08 * (distance - self.distance)
-        self.camera.lookat[:] = (*self.center, 0.0)
+        self.camera.lookat[:] = (*self.center, 0.5 if self.captions else 0.0)
         self.camera.distance = self.distance
         self.renderer.update_scene(world.data, camera=self.camera, scene_option=self.options)
         image = Image.fromarray(self.renderer.render())
         ImageDraw.Draw(image).text((10, 8), f"{seconds:4.1f} s", fill=(255, 255, 255))
+        if self.captions:
+            self._write_captions(image)
         return np.asarray(image)
+
+    def _write_captions(self, image: Image.Image) -> None:
+        draw = ImageDraw.Draw(image)
+        lines = [(PERSON_CAPTIONS.get(self.env.world.person.state), (255, 255, 255))]
+        if self.action == Action.OFFER_HELP:
+            lines.append((OFFER_CAPTION, (120, 240, 240)))
+        x = 10
+        for text, color in lines:
+            if text is None:
+                continue
+            left, top, right, bottom = draw.textbbox((x + 8, VIDEO_SIZE[1] - 34), text, font=self.font)
+            draw.rectangle((left - 8, top - 5, right + 8, bottom + 5), fill=(20, 24, 32))
+            draw.text((x + 8, VIDEO_SIZE[1] - 34), text, font=self.font, fill=color)
+            x = right + 18
 
     def close(self) -> None:
         self.renderer.close()
@@ -101,14 +139,14 @@ def summarize(arrays: dict, n: int) -> dict:
 
 
 def run_clip(scenario: Scenario, assistant: Assistant, set_dir: Path, nav_model: str,
-             render: bool = True, trajectory_id: str | None = None) -> TrajectoryMeta:
+             render: bool = True, trajectory_id: str | None = None, captions: bool = False) -> TrajectoryMeta:
     scenario.validate()
     trajectory_id = trajectory_id or new_id("traj")
     nav_config = read_controller_config(nav_model) or {}
     lookahead = float(nav_config.get("lookahead", 0.4))
     env = AssistEnv(person_config=NO_FALLS, controller=load_nav_controller(nav_model, lookahead),
                     num_obstacles=scenario.num_obstacles)
-    camera = FollowCamera(env) if render else None
+    camera = FollowCamera(env, captions) if render else None
     frames: list[np.ndarray] = []
     if camera is not None:
         env.frame_hook = lambda: frames.append(camera.frame(env.world.time - start_time))
@@ -122,6 +160,8 @@ def run_clip(scenario: Scenario, assistant: Assistant, set_dir: Path, nav_model:
     poses, people = [env.world.robot.true_pose()], [tuple(env.world.person.position)]
     for _ in range(n):
         action = int(assistant.act(obs))
+        if camera is not None:
+            camera.action = action
         obs, reward, _, truncated, info = env.step(action)
         actions.append(action)
         observations.append(obs.copy())

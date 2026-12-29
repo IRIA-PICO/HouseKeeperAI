@@ -1,0 +1,156 @@
+{
+  "label": "conf_bcppo_s3_original",
+  "nav_model": "runs\\bcppo_s3_20261209-013943\\final_model.zip",
+  "episodes": 100,
+  "collisions": 30,
+  "collisions_per_episode": 0.3,
+  "episodes_with_collision": 21,
+  "metres_driven": 1824.4,
+  "moving_minutes": 69.7,
+  "driving_minutes": 71.5,
+  "stuck_events_2s": 0,
+  "stalled_seconds": 0.0,
+  "mean_help_delivery_rate": 0.9259259259259259,
+  "person_collisions": 0,
+  "collisions_per_100m": 1.64,
+  "collisions_per_moving_minute": 0.431,
+  "by_category": {
+    "obstacle": 16,
+    "wall": 13,
+    "furniture": 1
+  },
+  "by_side": {
+    "side": 21,
+    "front": 9
+  },
+  "by_visibility": {
+    "on_beam": 27,
+    "not_visible": 2,
+    "between_beams": 1
+  },
+  "by_action": {
+    "APPROACH": {
+      "collisions": 17,
+      "moving_minutes": 27.1,
+      "metres": 729.2,
+      "per_100m": 2.33,
+      "per_moving_minute": 0.626
+    },
+    "FOLLOW": {
+      "collisions": 12,
+      "moving_minutes": 32.3,
+      "metres": 928.2,
+      "per_100m": 1.29,
+      "per_moving_minute": 0.371
+    },
+    "MOVE_AWAY": {
+      "collisions": 0,
+      "moving_minutes": 9.1,
+      "metres": 144.5,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "OFFER_HELP": {
+      "collisions": 0,
+      "moving_minutes": 0.2,
+      "metres": 6.8,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "RETURN_HOME": {
+      "collisions": 1,
+      "moving_minutes": 0.9,
+      "metres": 14.8,
+      "per_100m": 6.77,
+      "per_moving_minute": 1.136
+    }
+  },
+  "by_zone": {
+    "door": {
+      "collisions": 13,
+      "moving_minutes": 16.6,
+      "metres": 439.8,
+      "per_100m": 2.96,
+      "per_moving_minute": 0.785
+    },
+    "door+tight": {
+      "collisions": 0,
+      "moving_minutes": 0.0,
+      "metres": 0.0,
+      "per_100m": 0.0,
+      "per_moving_minute": 0.0
+    },
+    "hall": {
+      "collisions": 5,
+      "moving_minutes": 20.0,
+      "metres": 641.9,
+      "per_100m": 0.78,
+      "per_moving_minute": 0.25
+    },
+    "hall+tight": {
+      "collisions": 4,
+      "moving_minutes": 0.8,
+      "metres": 17.0,
+      "per_100m": 23.56,
+      "per_moving_minute": 4.878
+    },
+    "room": {
+      "collisions": 5,
+      "moving_minutes": 31.7,
+      "metres": 711.9,
+      "per_100m": 0.7,
+      "per_moving_minute": 0.158
+    },
+    "room+tight": {
+      "collisions": 3,
+      "moving_minutes": 0.6,
+      "metres": 13.7,
+      "per_100m": 21.88,
+      "per_moving_minute": 4.932
+    }
+  },
+  "median_abs_v_at_hit": 0.29523386214025554,
+  "median_abs_w_at_hit": 1.289475955276798,
+  "median_beam_reading_at_hit": 0.28426619498761896,
+  "median_beam_min_last_1s": 0.02275210223091045,
+  "median_distance_to_person_at_hit": 4.680211629330099,
+  "waypoint": {
+    "records_with_waypoint": 29,
+    "median_distance": 0.09490161669931424,
+    "median_abs_bearing_deg": 61.31512564787597,
+    "share_waypoint_jumped_last_1s": 0.4482758620689655,
+    "share_corner_ahead_over_45deg": 0.8275862068965517,
+    "share_waypoint_is_final": 0.0,
+    "share_within_2s_of_action_change": 0.5333333333333333
+  },
+  "all_driving_ticks": {
+    "ticks": 42895,
+    "waypoint_distance_percentiles_10_50_90": [
+      0.343,
+      0.943,
+      0.983
+    ],
+    "share_waypoint_closer_than_0.15m": 0.03489917239771535,
+    "share_waypoint_closer_than_0.25m": 0.062338267863387344,
+    "share_waypoint_closer_than_0.5m": 0.1766872595873645,
+    "share_waypoint_at_1m_or_more": 0.29161906982165753,
+    "median_abs_bearing_deg": 19.60934870550669,
+    "share_bearing_over_45deg": 0.24082060846252476,
+    "share_waypoint_jumped_last_1s": 0.3913742860473249,
+    "share_corner_ahead_over_45deg": 0.07233943350040797,
+    "share_waypoint_is_final": 0.2300034969110619
+  },
+  "falls": {
+    "total": 17,
+    "alerted": 17,
+    "got_up_unreported": 0,
+    "still_lying_at_episode_end": 2,
+    "median_seconds_to_alert": 2.0,
+    "median_distance_at_onset": 2.282653513802371
+  },
+  "help": {
+    "requests": 81,
+    "delivered": 75,
+    "ignored": 0
+  }
+}

@@ -72,6 +72,9 @@ class TrainConfig:
     num_obstacles: int | None = None     # None = random 3..6
     # Reward (reward ablation): None = NavRewardWeights default (-2 per new collision)
     collision_penalty: float | None = None
+    # Reward (proximity experiment): None = default (-0.05 at most, from 0.15 m)
+    proximity_penalty: float | None = None    # per step when a LiDAR beam reads ~0
+    proximity_distance: float | None = None   # m, LiDAR reading where the penalty starts
     # PPO
     learning_rate: float = 3e-4
     n_steps: int = 256                   # steps PER ENVIRONMENT in each rollout
@@ -104,14 +107,21 @@ class TrainConfig:
     @property
     def env_kwargs(self) -> dict:
         kwargs = {"include_person": self.include_person, "num_obstacles": self.num_obstacles}
-        if self.collision_penalty is not None:
-            kwargs["reward_weights"] = NavRewardWeights(new_collision=self.collision_penalty)
+        overrides = {"new_collision": self.collision_penalty, "proximity": self.proximity_penalty,
+                     "proximity_distance": self.proximity_distance}
+        overrides = {k: v for k, v in overrides.items() if v is not None}
+        if overrides:
+            kwargs["reward_weights"] = NavRewardWeights(**overrides)
         return kwargs
 
     def resolve(self) -> TrainConfig:
         """Fill in the automatic values and check the configuration."""
         if self.algo not in ALGORITHMS:
             raise ValueError(f"Algorithm {self.algo!r} is not available yet, choose from {sorted(ALGORITHMS)}")
+        if self.proximity_penalty is not None and self.proximity_penalty > 0:
+            raise ValueError("proximity_penalty is a penalty: it must be zero or negative")
+        if self.proximity_distance is not None and self.proximity_distance <= 0:
+            raise ValueError("proximity_distance must be positive")
         default_freq = max(self.total_timesteps // 10, 5_000)
         self.checkpoint_freq = self.checkpoint_freq or default_freq
         self.eval_freq = self.eval_freq or default_freq
@@ -281,8 +291,10 @@ def train(config: TrainConfig, resume_from: str | None = None, runs_dir: Path = 
     if model is None:
         model = build_model(config, env, tensorboard_dir)
     else:
+        # seed: without it SB3 reseeds the environments with the seed stored in the model.
         model = ALGORITHMS[config.algo].load(resume_from, env=env, device=config.device,
-                                             tensorboard_log=tensorboard_dir, verbose=1)
+                                             tensorboard_log=tensorboard_dir, verbose=1,
+                                             seed=config.seed + already_done)
 
     _save_run_config(run_dir, config, resume_from, already_done)
     print(f"Run folder: {run_dir}")
@@ -322,6 +334,8 @@ def train(config: TrainConfig, resume_from: str | None = None, runs_dir: Path = 
                   f"{curriculum_state.timeout_promotions} promotion(s) by timeout")
         env.close()
     minutes = (time.perf_counter() - start) / 60
+    cost = {"training_minutes": round(minutes, 2), "env_steps": model.num_timesteps - already_done}
+    (run_dir / "cost.json").write_text(json.dumps(cost, indent=2), encoding="utf-8")
     print(f"Done in {minutes:.1f} min, {model.num_timesteps:,} timesteps in total. Saved in {run_dir}")
     return run_dir
 

@@ -1,0 +1,118 @@
+{
+  "reviewed_on": "2026-12-29",
+  "method": "5 frames per clip, both clips of each pair side by side",
+  "pairs": {
+    "pair_8075ec0f57": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_006aaab5bc": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_5c04918281": {
+      "verdict": "good",
+      "note": "la oferta de ayuda no se ve en el video"
+    },
+    "pair_dac9baa3ec": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_2be80a13a3": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_1a6a6d69b2": {
+      "verdict": "good",
+      "note": "mismo contraste que dac9baa3ec"
+    },
+    "pair_fea429da77": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_8f403f1952": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_5626d42fc2": {
+      "verdict": "good",
+      "note": "mismo contraste que fea429da77"
+    },
+    "pair_1f21e5a62e": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_d14def90f9": {
+      "verdict": "good",
+      "note": ""
+    },
+    "pair_1afdee74b7": {
+      "verdict": "weak",
+      "note": "0,4 m de diferencia"
+    },
+    "pair_4a43b9f8b6": {
+      "verdict": "weak",
+      "note": "0,4 m de diferencia"
+    },
+    "pair_abd5da6708": {
+      "verdict": "weak",
+      "note": "0,45 m de diferencia"
+    },
+    "pair_93a4ed745b": {
+      "verdict": "weak",
+      "note": "0,3 m de diferencia"
+    },
+    "pair_97da5159ed": {
+      "verdict": "weak",
+      "note": "0,3 m de diferencia"
+    },
+    "pair_2b4c7966bf": {
+      "verdict": "weak",
+      "note": "0,4 m de diferencia"
+    },
+    "pair_3d8e6a77e8": {
+      "verdict": "weak",
+      "note": "uno ayuda mas tarde: mezcla puntualidad y estilo"
+    },
+    "pair_6286085c68": {
+      "verdict": "exclude",
+      "note": "uno llega tarde a la peticion: mide puntualidad (obligacion), no gusto; cabeza y senal de ayuda cortadas"
+    },
+    "pair_31c6407ff7": {
+      "verdict": "exclude",
+      "note": "uno llega tarde a la peticion: mide puntualidad (obligacion), no gusto; cabeza y senal de ayuda cortadas"
+    },
+    "pair_bbf2de9cd5": {
+      "verdict": "exclude",
+      "note": "uno llega tarde a la peticion: mide puntualidad (obligacion), no gusto; cabeza y senal de ayuda cortadas"
+    },
+    "pair_cb5a30076d": {
+      "verdict": "exclude",
+      "note": "uno llega tarde a la peticion: mide puntualidad (obligacion), no gusto; cabeza y senal de ayuda cortadas"
+    },
+    "pair_e4552f6186": {
+      "verdict": "exclude",
+      "note": "casi iguales"
+    },
+    "pair_bfe09b4047": {
+      "verdict": "exclude",
+      "note": "casi iguales"
+    },
+    "pair_ceb6490719": {
+      "verdict": "exclude",
+      "note": "el texto dice que no pide nada, pero la persona pide ayuda a mitad del clip"
+    },
+    "pair_42234bc0a0": {
+      "verdict": "exclude",
+      "note": "videos practicamente iguales; el texto dice que no pide nada, pero la persona pide ayuda a mitad del clip"
+    },
+    "pair_f7a0b3b8a0": {
+      "verdict": "exclude",
+      "note": "el texto dice que no pide nada, pero la persona pide ayuda a mitad del clip"
+    },
+    "pair_29a41188ba": {
+      "verdict": "exclude",
+      "note": "el texto dice que no pide nada, pero la persona pide ayuda a mitad del clip"
+    }
+  }
+}
