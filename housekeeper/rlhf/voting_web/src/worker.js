@@ -1,7 +1,7 @@
 // Public voting site: Cloudflare Worker + D1. The static page lives in public/; everything here is server side.
 import PAIRS from "./data.json";
 
-const ROUND = 18;                       // comparisons per participant
+const ROUND = 15;                       // comparisons per participant
 const CHOICES = ["left", "right", "equal", "unsure"];
 const ID_OFFSET = 100000;               // keeps web ids apart from those of the local judgments.sqlite
 const PAIR = new Map(PAIRS.map(p => [p.id, p]));
@@ -89,7 +89,7 @@ async function start(db, { test, token }) {
   return resume(db, { token: newToken });
 }
 
-// Take turns between scenarios, always the least-voted pair of each, then shuffle the order.
+// Take turns between scenarios, always the least-voted pair of each. Random order, but similar situations are kept apart.
 function plan(pairs, counts) {
   const groups = new Map();
   for (const p of shuffle([...pairs])) { if (!groups.has(p.scenario)) groups.set(p.scenario, []); groups.get(p.scenario).push(p); }
@@ -97,7 +97,15 @@ function plan(pairs, counts) {
   const votes = g => g.reduce((s, p) => s + (counts.get(p.id) || 0), 0) / g.length;
   const queue = shuffle([...groups.values()]).sort((x, y) => votes(x) - votes(y)), chosen = [];
   while (chosen.length < ROUND && queue.some(g => g.length)) for (const g of queue) if (g.length && chosen.length < ROUND) chosen.push(g.shift());
-  return shuffle(chosen);
+  const family = p => p.scenario.split("_")[0], left = shuffle(chosen), order = [];
+  while (left.length) {
+    const size = f => left.filter(p => family(p) === f).length, last = order.length ? family(order.at(-1)) : null;
+    const options = left.filter(p => family(p) !== last), pool = options.length ? options : left;
+    const biggest = Math.max(...pool.map(p => size(family(p))));      // only forced when one family would be left over
+    const pick = biggest * 2 > left.length ? pool.find(p => size(family(p)) === biggest) : pool[0];
+    order.push(...left.splice(left.indexOf(pick), 1));
+  }
+  return order;
 }
 
 async function session(db, token) {

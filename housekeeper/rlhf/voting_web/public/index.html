@@ -12,12 +12,15 @@
 <p id="test-banner" hidden>Modo prueba: estas respuestas no cuentan.</p>
 <main>
 <section id="intro">
-  <h1>¿Qué robot prefieres en casa?</h1>
-  <p class="lead">Verás parejas de vídeos cortos de un robot doméstico con una persona. En cada una, dinos cuál de los dos prefieres.</p>
+  <div class="hello"><img src="/robot.png" alt="El robot HK-01" width="96" height="96">
+    <p><b>Hola, soy HK-01.</b> Soy un robot que acompaña y ayuda a personas en su casa: me acerco, ofrezco ayuda y, si alguien se cae, aviso.</p></div>
+  <h1>Enséñame a convivir contigo</h1>
+  <p class="lead">Avisar en una emergencia no se negocia. Pero en el día a día no todo el mundo quiere lo mismo de un robot, y eso solo lo puedo aprender de personas como tú.</p>
+  <p>Verás parejas de vídeos en los que me comporto de dos maneras distintas ante la misma situación. Dime cuál prefieres.</p>
   <ul>
-    <li>Son <b>unas 18 comparaciones</b> de 12 segundos, entre 6 y 8 minutos.</li>
+    <li>Son <b>unas 15 parejas</b> de vídeos de 12 a 16 segundos: 5 o 6 minutos.</li>
     <li>No hay respuestas correctas ni incorrectas.</li>
-    <li>Los vídeos no tienen sonido y pueden gastar unos 30 MB: mejor con wifi.</li>
+    <li>Los vídeos no tienen sonido y pueden gastar unos 25 MB: mejor con wifi.</li>
   </ul>
   <div class="note">
     <p>Es un proyecto universitario de la Universidad de Deusto sobre robots que aprenden de las preferencias de las personas.</p>
@@ -31,7 +34,7 @@
   <h1 id="role-title"></h1>
   <p class="lead" id="role-text"></p>
   <p>En cada pareja, los dos vídeos empiezan en la misma situación, vista desde arriba. Fíjate en lo que hace el robot y elige el que preferirías <b>desde ese punto de vista</b>, aunque no sea el tuyo en la vida real.</p>
-  <p>El robot es blanco y va sobre ruedas. Cuando la persona necesita ayuda, su ropa se vuelve naranja y aparece una marca roja sobre su cabeza.</p>
+  <p>El robot es blanco y va sobre ruedas. <b>Lee los rótulos de los vídeos:</b> dicen qué hace la persona y cuándo el robot ofrece ayuda, y a veces es lo único que cambia. Si la persona pide ayuda, su ropa se vuelve naranja.</p>
   <button class="main" id="go">Ver los primeros vídeos</button>
 </section>
 
@@ -39,6 +42,7 @@
   <div class="progress"><div class="bar" role="progressbar" aria-label="Progreso" aria-valuemin="0"><i id="bar"></i></div><span id="count"></span></div>
   <p id="reminder"></p>
   <p id="situation"></p>
+  <p id="cheer" class="cheer" hidden><img src="/robot.png" alt="" width="36" height="36"><span></span></p>
   <div class="stage">
     <figure id="fig-left"><video id="left" muted playsinline disablepictureinpicture></video><figcaption>A</figcaption></figure>
     <figure id="fig-right"><video id="right" muted playsinline disablepictureinpicture></video><figcaption>B</figcaption></figure>
@@ -53,8 +57,9 @@
 </section>
 
 <section id="end" hidden>
-  <h1>¡Gracias!</h1>
-  <p class="lead">Tus respuestas se han guardado. Ya puedes cerrar esta página.</p>
+  <img src="/robot.png" alt="" class="face" width="96" height="96">
+  <h1>¡Gracias por enseñarme!</h1>
+  <p class="lead">Con tus respuestas y las de otras personas aprenderé qué comportamiento prefiere cada tipo de persona. Se han guardado. Ya puedes cerrar esta página.</p>
   <p id="more-text">Si te apetece seguir, puedes hacer otra ronda con parejas que no has visto.</p>
   <button class="main" id="more">Hacer otra ronda</button>
 </section>

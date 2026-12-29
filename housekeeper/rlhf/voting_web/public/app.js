@@ -6,6 +6,8 @@ const ROLES = {
   independent: ["Valoras tu independencia", "Imagina que vives con este robot y que valoras tu autonomía: te gusta tener tu espacio y pedir ayuda cuando la necesitas."],
   companion: ["Valoras la compañía", "Imagina que vives con este robot y que valoras la compañía: te gusta sentir que hay alguien cerca y pendiente de ti."],
 };
+// Shown before some pairs. Neutral on purpose: never about what the robot does or what was chosen.
+const CHEERS = { 5: "Vas muy bien. Ya llevas un tercio.", 10: "Dos tercios hechos. Gracias por fijarte.", 14: "¡Esta es la última!" };
 const store = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: v => { try { localStorage.setItem(KEY, v); } catch { /* private mode: works without resuming */ } } };
 const show = id => { for (const s of ["intro", "role", "trial", "end", "error"]) $(s).hidden = s !== id; scrollTo(0, 0); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -59,6 +61,8 @@ async function trial() {
   $("bar").style.width = 100 * done / s.total + "%";
   $("bar").parentElement.setAttribute("aria-valuemax", s.total); $("bar").parentElement.setAttribute("aria-valuenow", done);
   $("situation").textContent = item.text;
+  const cheer = s.total === 15 ? CHEERS[done] : null;
+  $("cheer").hidden = !cheer; $("cheer").lastElementChild.textContent = cheer || "";
   $("fig-left").classList.remove("picked"); $("fig-right").classList.remove("picked");
   $("play").disabled = true; $("play").textContent = "Reproducir"; $("status").textContent = "Cargando vídeos…";
   videos.forEach(v => { v.removeAttribute("src"); v.load(); });

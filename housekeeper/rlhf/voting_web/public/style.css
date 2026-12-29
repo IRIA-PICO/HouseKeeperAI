@@ -27,3 +27,6 @@ figcaption{position:absolute;left:8px;top:8px;width:32px;height:32px;display:gri
 .admin h2{margin:32px 0 8px;font-size:21px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .admin td button{padding:4px 10px;min-height:32px;font-size:14px}.admin input{font:inherit;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%;margin:8px 0}
+/* the robot introduces itself */
+.hello{display:flex;gap:16px;align-items:center;margin-bottom:22px}.hello p{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.hello img,.face,.cheer img{border-radius:50%;flex:none}.cheer{display:flex;gap:10px;align-items:center;margin:0 0 10px;font-size:15px}

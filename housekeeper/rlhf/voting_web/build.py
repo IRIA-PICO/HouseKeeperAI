@@ -13,22 +13,26 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 TEXTS = {   # by scenario family: only how the clip starts, never what the robot should do
-    "help": "Al empezar, la persona está pidiendo ayuda.",
-    "table_help": "Al empezar, la persona está junto a la mesa y pide ayuda.",
-    "rest": "Al empezar, la persona está descansando.",
-    "solo": "Al empezar, la persona está ocupada con algo suyo.",
-    "walk": "Al empezar, la persona está andando por la casa.",
-    "change": "Al empezar, la persona está quieta en un sitio. Más tarde se pone a andar.",
-    "kitchen": "Al empezar, la persona está en la cocina con sus cosas.",
-    "window": "Al empezar, la persona está junto a la ventana.",
-    "bookshelf": "Al empezar, la persona está mirando la estantería.",
+    "help": "La persona pide ayuda{}.",
+    "table_help": "La persona pide ayuda junto a la mesa.",
+    "rest": "La persona está descansando{}.",
+    "solo": "La persona está a lo suyo{}.",
+    "walk": "La persona está andando por la casa.",
+    "change": "La persona está{}. Más tarde se pone a andar.",
+    "kitchen": "La persona está en la cocina, a lo suyo.",
+    "window": "La persona está junto a la ventana.",
+    "bookshelf": "La persona está mirando la estantería.",
 }
+PLACES = {"sofa": "junto al sofá", "armchair": "junto al sillón", "bed": "junto a la cama", "dining_table": "junto a la mesa",
+          "bookshelf": "junto a la estantería", "window": "junto a la ventana", "kitchen_counter": "en la cocina",
+          "fridge": "junto a la nevera"}
 
 
 def text_for(scenario_id: str) -> str:
     for prefix in sorted(TEXTS, key=len, reverse=True):
         if scenario_id.startswith(prefix):
-            return TEXTS[prefix]
+            place = next((f" {text}" for name, text in PLACES.items() if name in scenario_id), "")
+            return "Al empezar: " + TEXTS[prefix].format(place)[0].lower() + TEXTS[prefix].format(place)[1:]
     raise SystemExit(f"No Spanish text for scenario '{scenario_id}': add its prefix to TEXTS in {__file__}")
 
 
