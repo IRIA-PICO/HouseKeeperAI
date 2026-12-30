@@ -1,0 +1,4 @@
+timesteps,reward,help_rate,fall_rate,help_response_s,false_alarms,unwanted_offers,collisions_per_episode,person_collision_steps
+301056,10.4556,0.9750,1.0000,5.6654,0,0,0.0000,0
+311296,10.3444,0.9750,1.0000,5.6372,0,0,0.0250,1
+321536,10.2442,0.9500,1.0000,5.6776,0,0,0.0000,0

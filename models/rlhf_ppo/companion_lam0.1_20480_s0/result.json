@@ -1,0 +1,39 @@
+{
+  "profile": "companion",
+  "lam": "0.1",
+  "timesteps": "20480",
+  "seed": "0",
+  "models": "models\\rlhf",
+  "run": "companion_lam0.1_20480_s0",
+  "learning_rate": "5e-05",
+  "n_envs": "4",
+  "checkpoint_every": "10240",
+  "eval_every": "10240",
+  "eval_workers": "2",
+  "resume": "False",
+  "base_ppo": "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip",
+  "navigation": "models/nav/dagger_s2_r4/final_model.zip",
+  "task": "tarea_completa",
+  "sha256_before": {
+    "models/nav/dagger_s2_r4/final_model.zip": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "models/nav/dagger_s2_r4/controller.json": "74902ca4ce18a01b6e2c8667fe0a6d52a7a82ca74426081203c7e7e689941263",
+    "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip": "1e7092fb01e750c5e342ea323c8307a98887b50a36539526ba4f99e2291681d8",
+    "models/rlhf/reward_companion/config.json": "62372a7d1690a3ff44404e93cd79025c7bb76a358c292bddf8cf8c04daeaf88c",
+    "models/rlhf/reward_companion/weights.npz": "645c931e29bd8b2c30286d4a6561c366cf90e2fe67c9678bf0ce5f18f1647a05",
+    "models/rlhf/reward_companion/normalizer.json": "7d79d7f3e1fb1cfa5849cc73033c73fbab14ec097945d031b0b9224b52a1df1a"
+  },
+  "resumed_after_decisions": 0,
+  "times_resumed": 0,
+  "finished": true,
+  "num_timesteps": 321536,
+  "sha256_after": {
+    "models/nav/dagger_s2_r4/final_model.zip": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "models/nav/dagger_s2_r4/controller.json": "74902ca4ce18a01b6e2c8667fe0a6d52a7a82ca74426081203c7e7e689941263",
+    "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip": "1e7092fb01e750c5e342ea323c8307a98887b50a36539526ba4f99e2291681d8",
+    "models/rlhf/reward_companion/config.json": "62372a7d1690a3ff44404e93cd79025c7bb76a358c292bddf8cf8c04daeaf88c",
+    "models/rlhf/reward_companion/weights.npz": "645c931e29bd8b2c30286d4a6561c366cf90e2fe67c9678bf0ce5f18f1647a05",
+    "models/rlhf/reward_companion/normalizer.json": "7d79d7f3e1fb1cfa5849cc73033c73fbab14ec097945d031b0b9224b52a1df1a"
+  },
+  "changed_files": [],
+  "networks_in_memory_unchanged": true
+}

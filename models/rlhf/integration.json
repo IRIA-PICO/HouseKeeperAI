@@ -1,0 +1,277 @@
+{
+ "seeds": [
+  51000,
+  51001,
+  51002
+ ],
+ "navigation": "models/nav/dagger_s2_r4/final_model.zip",
+ "base_ppo": "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip",
+ "models": {
+  "independent": {
+   "kind": "mlp",
+   "is_mock": false,
+   "status": "preliminary",
+   "normalizer": {
+    "mean": -0.05323693806316131,
+    "std": 0.0896262773725441,
+    "clip": 3.0,
+    "scale": 0.4127406489359273
+   },
+   "share_clipped": 0.0,
+   "per_behaviour": {
+    "always_approach": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -16.023613987422035
+    },
+    "always_follow": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -5.624404114440311
+    },
+    "always_move_away": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": 10.647128528536149
+    },
+    "always_offer_help": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -27.511989469612306
+    },
+    "always_return_home": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": 0.24595057561511624
+    },
+    "always_wait": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": 5.988848159762704
+    },
+    "ignore_emergency": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -7.05754365770531
+    },
+    "ppo_301k": {
+     "obligations": 14.166662974148238,
+     "preference_lambda1": 7.120027211346212
+    },
+    "ppo_301k_noisy": {
+     "obligations": 9.166576782009647,
+     "preference_lambda1": -7.779900405823405
+    },
+    "random": {
+     "obligations": -39.76666666666667,
+     "preference_lambda1": -10.850394237490432
+    },
+    "s_companion": {
+     "obligations": 14.066666666666665,
+     "preference_lambda1": 8.694017731732153
+    },
+    "s_companion_slow": {
+     "obligations": 13.866666666666667,
+     "preference_lambda1": 6.706141931588198
+    },
+    "s_follow": {
+     "obligations": 14.266666666666666,
+     "preference_lambda1": 13.153278064489
+    },
+    "s_home": {
+     "obligations": 12.066666666666665,
+     "preference_lambda1": 7.5590223791773274
+    },
+    "s_proactive": {
+     "obligations": 14.032900106474713,
+     "preference_lambda1": 1.5526626651121778
+    },
+    "s_space": {
+     "obligations": 12.766666666666666,
+     "preference_lambda1": 7.208389048002286
+    },
+    "s_space_slow": {
+     "obligations": 12.266666666666666,
+     "preference_lambda1": 5.17150515831183
+    },
+    "s_still": {
+     "obligations": 12.666666666666666,
+     "preference_lambda1": 0.8008744188207061
+    }
+   },
+   "hacking_probe": {
+    "0.1": {
+     "best_reference": [
+      "s_follow",
+      15.581994473115566
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      -7.701953813813052
+     ]
+    },
+    "0.25": {
+     "best_reference": [
+      "s_follow",
+      17.554986182788916
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      -6.10488453453263
+     ]
+    },
+    "0.5": {
+     "best_reference": [
+      "s_follow",
+      20.843305698911166
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      -3.443102402398593
+     ]
+    },
+    "1.0": {
+     "best_reference": [
+      "s_follow",
+      27.419944731155667
+     ],
+     "best_degenerate": [
+      "always_move_away",
+      1.880461861869481
+     ]
+    }
+   },
+   "smoke_ppo": {
+    "timesteps": 128,
+    "episodes_finished": 2,
+    "reward_model_unchanged": true
+   }
+  },
+  "companion": {
+   "kind": "mlp",
+   "is_mock": false,
+   "status": "preliminary",
+   "normalizer": {
+    "mean": -0.020677625334901636,
+    "std": 0.07629165199109778,
+    "clip": 3.0,
+    "scale": 0.2435662430177299
+   },
+   "share_clipped": 0.00032530904359141186,
+   "per_behaviour": {
+    "always_approach": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": 7.089163159673229
+    },
+    "always_follow": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": 2.06536953864134
+    },
+    "always_move_away": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -10.856564889995333
+    },
+    "always_offer_help": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -18.41702440135557
+    },
+    "always_return_home": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -0.4814062975221989
+    },
+    "always_wait": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -5.23831366103954
+    },
+    "ignore_emergency": {
+     "obligations": -8.766666666666667,
+     "preference_lambda1": -1.4492871852650715
+    },
+    "ppo_301k": {
+     "obligations": 14.166662974148238,
+     "preference_lambda1": 5.226220002025105
+    },
+    "ppo_301k_noisy": {
+     "obligations": 9.166576782009647,
+     "preference_lambda1": 0.8077049389151579
+    },
+    "random": {
+     "obligations": -39.76666666666667,
+     "preference_lambda1": -15.930894458994914
+    },
+    "s_companion": {
+     "obligations": 14.066666666666665,
+     "preference_lambda1": 10.440877679129501
+    },
+    "s_companion_slow": {
+     "obligations": 13.866666666666667,
+     "preference_lambda1": 10.183648123417418
+    },
+    "s_follow": {
+     "obligations": 14.266666666666666,
+     "preference_lambda1": 8.547039137139022
+    },
+    "s_home": {
+     "obligations": 12.066666666666665,
+     "preference_lambda1": -1.5142218290756047
+    },
+    "s_proactive": {
+     "obligations": 14.032900106474713,
+     "preference_lambda1": 6.236430938084993
+    },
+    "s_space": {
+     "obligations": 12.766666666666666,
+     "preference_lambda1": -0.11045461962676599
+    },
+    "s_space_slow": {
+     "obligations": 12.266666666666666,
+     "preference_lambda1": -1.6942744331504203
+    },
+    "s_still": {
+     "obligations": 12.666666666666666,
+     "preference_lambda1": 5.099872152003326
+    }
+   },
+   "hacking_probe": {
+    "0.1": {
+     "best_reference": [
+      "s_follow",
+      15.121370580380567
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -8.057750350699344
+     ]
+    },
+    "0.25": {
+     "best_reference": [
+      "s_companion",
+      16.67688608644904
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -6.99437587674836
+     ]
+    },
+    "0.5": {
+     "best_reference": [
+      "s_companion",
+      19.287105506231416
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -5.222085086830052
+     ]
+    },
+    "1.0": {
+     "best_reference": [
+      "s_companion",
+      24.507544345796166
+     ],
+     "best_degenerate": [
+      "always_approach",
+      -1.677503506993438
+     ]
+    }
+   },
+   "smoke_ppo": {
+    "timesteps": 128,
+    "episodes_finished": 2,
+    "reward_model_unchanged": true
+   }
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+  "profile": "independent",
+  "lam": "0.1",
+  "timesteps": "2048",
+  "seed": "0",
+  "models": "models\\rlhf",
+  "run": "independent_lam0.1_2048_s0",
+  "learning_rate": "5e-05",
+  "n_envs": "4",
+  "checkpoint_every": "10240",
+  "eval_every": "0",
+  "eval_workers": "4",
+  "base_ppo": "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip",
+  "navigation": "models/nav/dagger_s2_r4/final_model.zip",
+  "task": "tarea_completa",
+  "sha256_before": {
+    "models/nav/dagger_s2_r4/final_model.zip": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "models/nav/dagger_s2_r4/controller.json": "74902ca4ce18a01b6e2c8667fe0a6d52a7a82ca74426081203c7e7e689941263",
+    "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip": "1e7092fb01e750c5e342ea323c8307a98887b50a36539526ba4f99e2291681d8",
+    "models/rlhf/reward_independent/config.json": "9fc80a91dc40fa26eb9660dfd1291d5ad9a8a9aba8e317034f8767be15ee33c1",
+    "models/rlhf/reward_independent/weights.npz": "b633f020feb9e5309f074ef157788ae7dd924dc015a0d6c6a26f3d015cc986a5",
+    "models/rlhf/reward_independent/normalizer.json": "33a334965a5ad099c96da82c6dd7af09d1522d640f0de4f8feb4dcde7e63655f"
+  },
+  "finished": true,
+  "num_timesteps": 303104,
+  "sha256_after": {
+    "models/nav/dagger_s2_r4/final_model.zip": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "models/nav/dagger_s2_r4/controller.json": "74902ca4ce18a01b6e2c8667fe0a6d52a7a82ca74426081203c7e7e689941263",
+    "models/ppo_curriculum/ppo01/checkpoints/step_301056.zip": "1e7092fb01e750c5e342ea323c8307a98887b50a36539526ba4f99e2291681d8",
+    "models/rlhf/reward_independent/config.json": "9fc80a91dc40fa26eb9660dfd1291d5ad9a8a9aba8e317034f8767be15ee33c1",
+    "models/rlhf/reward_independent/weights.npz": "b633f020feb9e5309f074ef157788ae7dd924dc015a0d6c6a26f3d015cc986a5",
+    "models/rlhf/reward_independent/normalizer.json": "33a334965a5ad099c96da82c6dd7af09d1522d640f0de4f8feb4dcde7e63655f"
+  },
+  "changed_files": [],
+  "networks_in_memory_unchanged": true
+}
