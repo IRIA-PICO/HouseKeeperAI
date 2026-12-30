@@ -2,7 +2,22 @@
 
 Código: `housekeeper/rlhf/reward_model.py`. Tests: `housekeeper/tests/test_reward_model.py`.
 
-> **Estado (29-12-2026).** No hay votos humanos válidos todavía. Todo lo entrenado hasta hoy usa votos **simulados**: comprueba que el código funciona, no es un resultado de RLHF.
+## Resultado con votos reales (30-12-2026): versión preliminar
+CSV de la web del 30-12-2026: 609 filas, 355 marcadas `real`, de 21 sesiones. Se descartan dos sesiones que no son evaluaciones válidas: una automática de cuando se probó la web (15 respuestas en 2 s, todas con `response_ms = 15000`) y otra que votó siempre la izquierda en 1 s. Quedan **19 personas y 307 votos utilizables** (descontados también 18 «no lo sé»).
+
+| | Independent (9 personas, 146 votos) | Companion (10 personas, 161 votos) |
+|---|---|---|
+| Acierto en test, modelo elegido (MLP) | 38 % [25, 54] | 60 % [45, 73] |
+| Acierto en test, lineal | 41 % [27, 57] | 60 % [45, 73] |
+| Dejando fuera un escenario cada vez, MLP / lineal | 53 % / 49 % | 53 % / 60 % |
+| Perfil manual de Lucía en test | 49 % | 56 % |
+| Lo que vota la mayoría de los demás acierta el voto de cada persona | 48 % | 50 % |
+
+- **Ninguno de los dos predice de forma demostrable mejor que el azar.** Independent no muestra señal; Companion, como mucho, una señal débil.
+- La causa principal está en los datos: ante la misma pareja las personas no coinciden entre sí. Ni un modelo perfecto por pareja pasaría del 66 % en estos votos.
+- Companion elige el clip más cercano el 61 % de las veces e Independent el 42 %. Va en la dirección esperada, pero con 19 personas puede ser casualidad (permutación por persona, p = 0,20).
+- La rejilla de L2 se amplió hasta 100 después de ver el primer resultado, porque Independent elegía el extremo. Los modelos MLP elegidos no cambiaron.
+- El modelo sirve para poner en marcha el fine-tuning, no como evidencia de preferencias aprendidas.
 
 ## Cómo se usa
 ```
@@ -21,6 +36,8 @@ El CSV de `Store.to_csv()` (Preference Lab) más dos columnas:
 | Voto | Qué se hace |
 |---|---|
 | `vote_type` distinto de `real`, o sin esa columna (los 17 primeros) | se descarta |
+| respuesta en menos de 10 s (cada clip dura 12 s) | se descarta |
+| sesión pasada en `--exclude-participants` | se descarta |
 | `synthetic=1` | se descarta (y al revés: `--synthetic` no acepta votos humanos) |
 | `choice=unsure`, `watched_fully=0` | se descarta |
 | la pareja tiene `exclusion` en `pairs.json` | se descarta |

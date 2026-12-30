@@ -41,6 +41,9 @@ def test_only_confirmed_real_votes_are_used(pilot):
     assert len(kept) == 1 and dropped == {
         "synthetic": 1, "test vote": 1, "unsure": 1, "origin not confirmed (no vote_type)": 1, "clips not watched": 1,
         "other profile": 1, "repeated by the same participant": 1}
+    fast, bot = _real(v[1], response_ms=1100), _real(v[2], participant="bot")
+    assert rm.select_votes([fast, bot], "independent", exclude=("bot",)) == (
+        [], {"answered before the clips could end": 1, "participant excluded by hand": 1})
     assert rm.select_votes([_real(v[0])], "independent", synthetic=True)[0] == []     # and never the other way round
 
 

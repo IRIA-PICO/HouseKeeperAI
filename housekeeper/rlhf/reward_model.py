@@ -37,8 +37,9 @@ from housekeeper.rlhf.features import feature_names
 from housekeeper.rlhf.store import CHOICES, PROFILES
 
 SPLITS = ("train", "val", "test")
-L2_GRID = (0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0)
+L2_GRID = (0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)   # the strong end matters: real votes disagree
 MIN_STD = 0.05               # a feature that hardly varies must not be blown up by the standardisation
+MIN_RESPONSE_MS = 10_000     # a clip lasts 12 s: a faster answer did not watch it, whatever watched_fully says
 MLP_MARGIN = 0.01            # validation log-loss the MLP must gain over the linear model to be chosen
 # Below these numbers of decisive votes the model is saved as "preliminary".
 MIN_TRAIN, MIN_TEST = 100, 30
@@ -57,8 +58,10 @@ def _flag(row: dict, name: str, default: str = "0") -> bool:
     return str(row.get(name) or default).strip().lower() in ("1", "1.0", "true")
 
 
-def select_votes(rows: list[dict], profile: str, synthetic: bool = False) -> tuple[list[dict], dict]:
-    """Votes that can train the model of `profile`, and how many were discarded for each reason."""
+def select_votes(rows: list[dict], profile: str, synthetic: bool = False,
+                 exclude: tuple[str, ...] = ()) -> tuple[list[dict], dict]:
+    """Votes that can train the model of `profile`, and how many were discarded for each reason.
+    `exclude`: participants left out by hand (for example an automated session recorded as real)."""
     if profile not in PROFILES:
         raise ValueError(f"profile must be one of {PROFILES}")
     kept, dropped, seen = [], Counter(), set()
@@ -73,6 +76,10 @@ def select_votes(rows: list[dict], profile: str, synthetic: bool = False) -> tup
             reason = "human vote in a synthetic run" if synthetic else "synthetic"
         elif not synthetic and row.get("vote_type") != "real":
             reason = "test vote" if row.get("vote_type") == "test" else "origin not confirmed (no vote_type)"
+        elif row["participant"] in exclude:
+            reason = "participant excluded by hand"
+        elif row.get("response_ms") and float(row["response_ms"]) < MIN_RESPONSE_MS:
+            reason = "answered before the clips could end"
         elif row["choice"] == "unsure":
             reason = "unsure"
         elif not _flag(row, "watched_fully"):

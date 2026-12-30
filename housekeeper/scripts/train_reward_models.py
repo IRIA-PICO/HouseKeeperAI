@@ -36,6 +36,7 @@ def main() -> None:
     parser.add_argument("--synthetic", action="store_true", help="simulate voters to check the pipeline (not RLHF)")
     parser.add_argument("--data", type=Path, default=Path("data/rlhf"), help="folder with the clip sets")
     parser.add_argument("--sets", nargs="+", default=["participants_v1"], help="clip sets of the synthetic check")
+    parser.add_argument("--exclude-participants", nargs="+", default=[], help="sessions known not to be real people")
     parser.add_argument("--profiles", nargs="+", choices=PROFILES, default=list(PROFILES))
     parser.add_argument("--out", type=Path, help="default: models/rlhf, or runs/rlhf_synthetic with --synthetic")
     args = parser.parse_args()
@@ -58,7 +59,7 @@ def main() -> None:
         else:
             files = args.votes
         rows = rm.read_votes(files)
-        votes, dropped = rm.select_votes(rows, profile, args.synthetic)
+        votes, dropped = rm.select_votes(rows, profile, args.synthetic, tuple(args.exclude_participants))
         pairs = rm.load_pairs(args.data, {v["set_name"] for v in votes})
         votes, excluded = rm.drop_excluded(votes, pairs)
         if excluded:
@@ -73,7 +74,7 @@ def main() -> None:
         except ValueError as error:
             print(f"    cannot train yet: {error}")
             continue
-        report.update(profile=profile, synthetic=args.synthetic, discarded=dropped,
+        report.update(profile=profile, excluded_participants=args.exclude_participants, synthetic=args.synthetic, discarded=dropped,
                       participants=len({v["participant"] for v in votes}),
                       votes_incomplete_sessions=sum(not rm._flag(v, "session_complete", "1") for v in votes))
         if args.synthetic:      # the true reward is known: does the learned one agree on unseen scenarios?

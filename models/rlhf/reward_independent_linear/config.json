@@ -1,0 +1,94 @@
+{
+  "kind": "linear",
+  "feature_schema": "rlhf-features-1",
+  "feature_names": [
+    "action_APPROACH",
+    "action_FOLLOW",
+    "action_WAIT",
+    "action_OFFER_HELP",
+    "action_MOVE_AWAY",
+    "action_ALERT",
+    "action_RETURN_HOME",
+    "person_state_RESTING",
+    "person_state_WALKING",
+    "person_state_ASKING_HELP",
+    "person_state_SOLO_ACTIVITY",
+    "person_state_FALLEN",
+    "distance_to_person",
+    "previous_distance_to_person",
+    "min_distance_to_person",
+    "time_in_personal_space",
+    "distance_travelled",
+    "action_changed",
+    "blocking_person",
+    "person_gave_up_walking",
+    "help_requested",
+    "help_waiting_time",
+    "help_delivered",
+    "unwanted_offer",
+    "offer_out_of_reach",
+    "request_ignored",
+    "at_home",
+    "distance_to_home",
+    "line_of_sight"
+  ],
+  "activation": "tanh",
+  "is_mock": false,
+  "profile": "independent",
+  "masked_features": [
+    "help_delivered",
+    "request_ignored",
+    "help_waiting_time",
+    "blocking_person",
+    "person_gave_up_walking"
+  ],
+  "trained_on": "human votes",
+  "status": "preliminary",
+  "l2": 30.0,
+  "metrics": {
+    "train": {
+      "votes": 84,
+      "decisive": 84,
+      "ties": 0,
+      "pairs": 15,
+      "scenarios": 7,
+      "accuracy": 0.6190476190476191,
+      "accuracy_ci95": [
+        0.5121524397704628,
+        0.7155301161028366
+      ],
+      "log_loss": 0.6565889666519125
+    },
+    "val": {
+      "votes": 21,
+      "decisive": 21,
+      "ties": 0,
+      "pairs": 4,
+      "scenarios": 2,
+      "accuracy": 0.5714285714285714,
+      "accuracy_ci95": [
+        0.3654621629703244,
+        0.7553030051347894
+      ],
+      "log_loss": 0.6644142272221297
+    },
+    "test": {
+      "votes": 41,
+      "decisive": 39,
+      "ties": 2,
+      "pairs": 6,
+      "scenarios": 4,
+      "accuracy": 0.41025641025641024,
+      "accuracy_ci95": [
+        0.27079089435400483,
+        0.5658165152665509
+      ],
+      "log_loss": 0.7233661845894515
+    }
+  },
+  "votes_sha256": [
+    "11eec0127fb4c375e83e94983fdd98d8db707b1e8ef6229e00e67ae969d5a027"
+  ],
+  "git_commit": "73b658e234eadf810e560411929737a9c899f9a1",
+  "trained_at": "2026-12-30T18:43:03"
+}
