@@ -323,6 +323,7 @@ def add_props(scene: mujoco.MjvScene, sim: FetchSim, caregiver: Caregiver | None
 #  2D: icons, bubbles and panel. Small RGBA pictures that the video and the window put on top of the house
 # --------------------------------------------------------------------------- #
 SMOOTH = 2      # drawn at twice the size and reduced, so that the edges are not jagged
+OVERLAY = 0.75  # size of the bubbles and panels over the house: smaller covers less of it
 WHITE, INK, DIM, NIGHT = (255, 255, 255), (25, 28, 36), (150, 158, 172), (20, 24, 32)
 
 
@@ -337,8 +338,8 @@ def canvas(width: float, height: float):
     return image, ImageDraw.Draw(image)
 
 
-def finish(image: Image.Image) -> Image.Image:
-    return image.resize((image.width // SMOOTH, image.height // SMOOTH), Image.LANCZOS)
+def finish(image: Image.Image, scale: float = 1.0) -> Image.Image:
+    return image.resize((round(image.width * scale / SMOOTH), round(image.height * scale / SMOOTH)), Image.LANCZOS)
 
 
 def draw_icon(draw, kind: str, object_id: ObjectId | None, cx: float, cy: float, r: float, color) -> None:
@@ -399,7 +400,7 @@ def bubble_image(kind: str, text: str, object_id: ObjectId | None, robot: bool, 
     if not robot:
         draw.ellipse((11 * k, 8 * k, 49 * k, 46 * k), outline=WHITE, width=k)
     draw.text((57 * k, 27 * k), text, font=letters, anchor="lm", fill=ink)
-    return finish(image)
+    return finish(image, OVERLAY)
 
 
 @lru_cache(maxsize=64)
@@ -427,7 +428,7 @@ def _panel_image(kind: str, goal: str, header: tuple | None, steps: tuple) -> Im
             draw.ellipse((33 * k, (y + 3) * k, 55 * k, (y + 25) * k), fill=dot)
         draw.text((76 * k, (y + 14) * k), text, font=font(17), anchor="lm", fill=DIM if state == "todo" else WHITE)
         y += 32
-    return finish(image)
+    return finish(image, OVERLAY)
 
 
 def panel_image(sim: FetchSim) -> Image.Image:
@@ -475,7 +476,7 @@ def _brain_image(title: str, values: tuple, chosen: int, on_tray: tuple = ()) ->
         if value is not None:
             draw.rounded_rectangle((180 * k, (y + 7) * k, (180 + 8 + 98 * value) * k, (y + 18) * k), 5 * k,
                                    fill=OPTION_COLORS[i])
-    return finish(image)
+    return finish(image, OVERLAY)
 
 
 def brain_image(sim) -> Image.Image | None:
@@ -497,6 +498,30 @@ def brain_image(sim) -> Image.Image | None:
     return _brain_image("Reglas escritas a mano", bars, chosen, back)
 
 
+def free_place(wanted, size, picture, taken, avoid=()) -> tuple[int, int]:
+    """(left, top) nearest to `wanted` where a box fits in the picture without touching the ones in `taken`.
+
+    avoid: pixels better not covered (the person and the robot). The nearest free place always has each side at the wanted position,
+    against another box or against the edge of the picture, so it is enough to try those."""
+    (w, h), (width, height), margin, gap = size, picture, 8, 4
+    x0 = int(np.clip(wanted[0], margin, max(margin, width - w - margin)))
+    y0 = int(np.clip(wanted[1], margin, max(margin, height - h - margin)))
+    lefts = {x0, *(b[2] + gap for b in taken), *(b[0] - w - gap for b in taken)}
+    tops = {y0, *(b[3] + gap for b in taken), *(b[1] - h - gap for b in taken)}
+    best = None
+    for left in lefts:
+        for top in tops:
+            if not (margin <= left <= width - w - margin and margin <= top <= height - h - margin):
+                continue
+            if any(left < b[2] and left + w > b[0] and top < b[3] and top + h > b[1] for b in taken):
+                continue
+            covered = sum(left <= x <= left + w and top <= y <= top + h for x, y in avoid)
+            cost = abs(left - x0) + abs(top - y0) + 120 * covered
+            if best is None or (cost, top, left) < best:
+                best = cost, top, left
+    return (best[2], best[1]) if best else (x0, y0)      # no room at all: a tiny window
+
+
 def overlays(sim: FetchSim, project, size: tuple[int, int], bottom: int = 0) -> list[tuple[Image.Image, int, int]]:
     """(picture, left, top) of the panel and the bubbles. project: 3D point -> pixel. bottom: reserved height."""
     width, height = size[0], size[1] - bottom
@@ -508,39 +533,30 @@ def overlays(sim: FetchSim, project, size: tuple[int, int], bottom: int = 0) -> 
         placed.append((brain, width - brain.width - 14, 14))
         taken.append((width - brain.width - 14, 14, width - 14, 14 + brain.height))
 
+    x, y, _ = sim.world.robot.true_pose()
+    person = sim.world.person
+    bodies = [(*person.position, z) for z in ((0.2, 0.4) if person.is_fallen else (1.0, 1.35, 1.7))]
+    bodies += [(x, y, 0.6), (x, y, 1.0)]
+    faces = [pixel for pixel in map(project, bodies) if pixel is not None]
+
     def say(point, kind, text, object_id, robot):
         anchor = project(point)
         if anchor is None:
             anchor = width / 2, height + 1.0
-        inside = 0 <= anchor[0] <= width and 60 <= anchor[1] <= height
-        w = bubble_image(kind, text, object_id, robot, None).width
-        left = int(np.clip(anchor[0] - w / 2, 8, width - w - 8))
-        top = int(np.clip(anchor[1] - 74, 8, height - 78))
-        for _ in range(8):        # move away from whatever is already there, never out of the picture
-            hit = next((b for b in taken if left < b[2] + 6 and left + w + 6 > b[0] and top < b[3] + 4 and top + 74 > b[1]),
-                       None)
-            if hit is None:
-                break
-            if hit is taken[0]:
-                left = min(hit[2] + 10, width - w - 8)
-            elif brain is not None and hit is taken[1]:
-                left = max(hit[0] - w - 10, 8)
-            elif hit[1] - 66 >= 8:
-                top = hit[1] - 66
-            else:
-                top = hit[3] + 8
-        near = inside and abs(top + 74 - anchor[1]) < 40
-        tail = int(np.clip(anchor[0] - left, 28, w - 28)) if near else None
-        placed.append((bubble_image(kind, text, object_id, robot, tail and 6 * (tail // 6)), left, top))
-        taken.append((left, top, left + w, top + 62))
+        w, h = bubble_image(kind, text, object_id, robot, None).size
+        left, top = free_place((anchor[0] - w / 2, anchor[1] - h), (w, h), (width, height), taken, faces)
+        near = left < anchor[0] < left + w and abs(top + h - anchor[1]) < 30
+        tail = None
+        if near:                  # in the units in which the bubble is drawn, in steps so that the cache is useful
+            tail = 6 * (int(np.clip((anchor[0] - left) / OVERLAY, 28, w / OVERLAY - 28)) // 6)
+        placed.append((bubble_image(kind, text, object_id, robot, tail), left, top))
+        taken.append((left, top, left + w, top + h))
 
-    person = sim.world.person
-    for kind, text in bubbles(sim):
+    for kind, text in bubbles(sim):       # the most urgent first: it gets the place next to the person
         say((*person.position, 0.7 if person.is_fallen else 1.9), kind, text,
             asked_object(sim) if kind == "object" else None, False)
     speech = robot_bubble(sim)
     if speech is not None:
-        x, y, _ = sim.world.robot.true_pose()
         carrying = bool(sim.manager.tray)
         say((x, y, 1.45 if carrying else 1.2), *speech, asked_object(sim), True)
     return placed

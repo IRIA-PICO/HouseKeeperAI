@@ -7,3 +7,5 @@ numpy
 matplotlib
 mujoco
 pytest
+imageio
+imageio-ffmpeg

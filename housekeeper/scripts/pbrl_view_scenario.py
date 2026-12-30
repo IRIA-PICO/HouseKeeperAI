@@ -4,8 +4,10 @@
     python -m housekeeper.scripts.pbrl_view_scenario --scenario rest_near_sofa_50007 --behaviour s_companion
     python -m housekeeper.scripts.pbrl_view_scenario --scenario help_far_bed_50013 --behaviour ppo_301k --text
     python -m housekeeper.scripts.pbrl_view_scenario --scenario fall_near_sofa_52000 --behaviour always_move_away --shield
+    python -m housekeeper.scripts.pbrl_view_scenario --episode 51182 --behaviour models/rlhf_ppo/<run>/latest.zip
 
-Behaviours: Iria's pilot assistants (s_companion, s_space, s_still, s_follow, s_home, s_proactive, ppo_301k...) and the
+--episode SEED plays a whole 60 s episode of the full task, the same one that compare_rlhf evaluates with that seed.
+Behaviours: a PPO .zip, Iria's pilot assistants (s_companion, s_space, s_still, s_follow, s_home, s_proactive, ppo_301k...) and the
 test policies of pbrl/safety.py (always_wait, always_move_away, random, ignore_emergency...).
 Scenarios: data/rlhf/assist_v1/scenarios.json, plus on-the-fly falls: fall_<near|mid|far>_<spot>_<seed>
 (e.g. fall_near_sofa_52000), always with falls enabled.
@@ -21,6 +23,7 @@ from pathlib import Path
 from housekeeper.envs.person import PersonState
 from housekeeper.pbrl.safety import SafetyShield, ShieldConfig, make_policy
 from housekeeper.pbrl.scenarios import AssistScenario, build_scenario, make_env
+from housekeeper.pbrl.seeds import assert_not_final_test
 from housekeeper.rlhf.scenarios import load_scenarios
 
 SUITE = Path("data/rlhf/assist_v1/scenarios.json")
@@ -45,7 +48,7 @@ def find_behaviour(name: str):
     assistants = {a.id: a for a in default_assistants(BASE_PPO)}
     if name in assistants:
         return assistants[name]
-    policy = make_policy(name, BASE_PPO)
+    policy = make_policy("ppo", name) if name.endswith(".zip") else make_policy(name, BASE_PPO)
     policy.reset = lambda seed: None
     return type("P", (), {"act": staticmethod(policy.act), "reset": staticmethod(lambda seed: None)})()
 
@@ -104,6 +107,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--scenario")
+    parser.add_argument("--episode", type=int, metavar="SEED", help="a whole episode of the full task instead")
     parser.add_argument("--behaviour", default="s_still")
     parser.add_argument("--text", action="store_true", help="no window: print the decisions")
     parser.add_argument("--speed", type=float, default=1.5, help="playback speed in the window (1 = real time)")
@@ -111,31 +115,42 @@ def main() -> None:
     parser.add_argument("--shield", action="store_true", help="safety shield for detectable falls")
     parser.add_argument("--contact", type=float, default=None, help="with --shield: visual-contact timeout (s)")
     args = parser.parse_args()
-    if args.list or not args.scenario:
+    if args.list or (not args.scenario and args.episode is None):
         for s in load_scenarios(SUITE):
             print(f"{s.id:38s} {s.person_state or 'natural':14s} {s.tags}")
         print("falls: fall_<near|mid|far>_<spot>_<seed>, e.g. fall_near_sofa_52000")
         return
-    scenario = find_scenario(args.scenario)
-    env = make_env(scenario, NAV, render_mode=None if args.text else "human")
+    render_mode = None if args.text else "human"
+    if args.episode is not None:
+        assert_not_final_test([args.episode])
+        from housekeeper.scripts.train_ppo_curriculum import STAGES, CurriculumAssistEnv, make_controller
+        name, seed, duration, options = f"episode {args.episode}: full task", args.episode, 60, None
+        env = CurriculumAssistEnv(stage=len(STAGES) - 1, controller=make_controller(NAV), render_mode=render_mode)
+    else:
+        scenario = find_scenario(args.scenario)
+        name, seed = f"{scenario.id}: {scenario.description}", scenario.seed
+        duration, options = scenario.duration_s, scenario.reset_options()
+        env = make_env(scenario, NAV, render_mode=render_mode)
     if args.shield:
         env = SafetyShield(env, ShieldConfig(contact_timeout_s=args.contact))
     if not args.text:
         speed_up_playback(env, args.speed)
     behaviour = find_behaviour(args.behaviour)
-    obs, _ = env.reset(seed=scenario.seed, options=scenario.reset_options())
-    behaviour.reset(scenario.seed)
+    obs, _ = env.reset(seed=seed, options=options)
+    behaviour.reset(seed)
     if not args.text and not args.windowed:
         time.sleep(0.5)   # let the window appear
         maximize_window()
-    print(f"{scenario.id}: {scenario.description}")
+    print(name)
     total = 0.0
-    for t in range(scenario.duration_s):
+    for t in range(duration):
         obs, reward, _, _, info = env.step(int(behaviour.act(obs)))
         total += reward
         note = " [SHIELD]" if info.get("shield_override") else ""
         print(f"{t + 1:3d}s {info['action_name']:11s}{note:9s} person={PersonState(info['person_state']).name:13s} "
-              f"d={info['distance_to_person']:.2f} m  r={reward:+.2f}")
+              f"d={info['distance_to_person']:.2f} m  r={reward:+.2f}"
+              + ("  >>> HELP DELIVERED" if info.get("help_delivered") else "")
+              + ("  >>> FALL REPORTED" if info.get("alert_raised") else ""))
     print(f"return {total:+.2f}")
     viewer = getattr(env.unwrapped, "_viewer", None)
     if viewer is not None:   # keep the window open after the scenario ends, until the user closes it

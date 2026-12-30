@@ -4,6 +4,7 @@ r"""Demo: ask HK-01 for the water bottle, the TV remote or the book.
     python -m housekeeper.scripts.demo_fetch --auto               # the person asks for things alone, by habit
     python -m housekeeper.scripts.demo_fetch --brain priority     # rules decide what to do first, not the DQN
     python -m housekeeper.scripts.demo_fetch --assistant ppo      # between missions, the trained PPO decides
+    python -m housekeeper.scripts.demo_fetch --assistant models/rlhf_ppo/<run>/latest.zip     # the same with an RLHF one
     python -m housekeeper.scripts.demo_fetch --video delivery     # mp4 in results/fetch/videos/
     python -m housekeeper.scripts.demo_fetch --video fall
     python -m housekeeper.scripts.demo_fetch --video brain        # everything at once, decided by the DQN
@@ -36,9 +37,10 @@ CALM = PersonConfig(fall_rate_walking=0.0, fall_rate_standing=0.0, help_rate_whi
 def make_sim(args, person: PersonConfig | None, brain: bool = True) -> FetchSim:
     from housekeeper.rl.nav_model import load_nav_controller
     assistant = None
-    if args.assistant == "ppo":
+    if args.assistant != "rules":
         from housekeeper.rlhf.assistants import PPOAssistant
-        assistant = PPOAssistant("ppo_301k", ASSISTANT_MODEL, "assistive PPO")
+        path = ASSISTANT_MODEL if args.assistant == "ppo" else args.assistant
+        assistant = PPOAssistant("assistive_ppo", path, "assistive PPO")
     config = FetchConfig(auto_requests=args.auto, fall_detection=args.fall_detection)
     controller = load_nav_controller(args.nav_model)
     if not brain:
@@ -114,12 +116,15 @@ def main() -> None:
     parser.add_argument("--speed", type=float, default=2.0, help="speed of the video or of the window")
     parser.add_argument("--shadows", action="store_true", help="window with real shadows (slower)")
     parser.add_argument("--auto", action="store_true", help="the person also asks for objects alone")
-    parser.add_argument("--assistant", choices=("rules", "ppo"), default="rules", help="who decides between missions")
+    parser.add_argument("--assistant", default="rules",
+                        help="who decides between missions: rules, ppo (the original one) or the .zip of another PPO")
     parser.add_argument("--brain", default="dqn", help="what to do first: dqn, or a rule: priority, nearest, planner...")
     parser.add_argument("--fall-detection", choices=("sight", "known"), default="known",
                         help="known: a simulated wristband tells the robot at once. sight: only what it sees")
     parser.add_argument("--nav-model", default=NAV_MODEL)
     args = parser.parse_args()
+    if args.assistant not in ("rules", "ppo") and not Path(args.assistant).is_file():
+        parser.error(f"--assistant: {args.assistant} is not rules, ppo or an existing .zip")
     if args.video:
         record(args)
     else:
