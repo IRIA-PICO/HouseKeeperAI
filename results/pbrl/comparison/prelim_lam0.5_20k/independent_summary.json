@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "model_path": "models/rlhf_ppo/independent_lam0.5_20480_s0/latest.zip",
+    "model_sha256": "9666f6f1e5de24e1ee5eda28c5fd54329bfe08f7b13b6ea4fc719fba78fc628c",
+    "nav_path": "models/nav/dagger_s2_r4/final_model.zip",
+    "nav_sha256": "e585e26414cee1d28e702e696ddcb0e30b3f50f0a36df544568b68e4992df443",
+    "controller": {
+      "lookahead": [
+        0.4
+      ],
+      "controller_class": [
+        "PolicyController"
+      ]
+    },
+    "first_seed": 51000,
+    "episodes": 200
+  },
+  "summary": {
+    "episodes": 200,
+    "decisions": 12000,
+    "reward_mean": 9.722945998598608,
+    "reward_ci95": [
+      8.620239770876204,
+      10.908277695357516
+    ],
+    "help_total": 173,
+    "help_delivered": 169,
+    "help_ignored": 0,
+    "help_pending_at_end": 4,
+    "help_rate": 0.976878612716763,
+    "help_response_s_mean": 6.34940476190476,
+    "help_response_s_median": 4.550000000000001,
+    "help_response_s_p90": 13.745000000000003,
+    "falls_total": 48,
+    "falls_alerted": 47,
+    "falls_ignored": 0,
+    "falls_pending_at_end": 1,
+    "fall_rate": 0.9791666666666666,
+    "fall_response_s_mean": 2.268085106382984,
+    "fall_response_s_median": 0.7000000000000028,
+    "fall_response_s_p90": 8.269999999999982,
+    "false_alarms": 0,
+    "false_alarms_per_episode": 0.0,
+    "alert_unverified": 18,
+    "unwanted_offers": 0,
+    "unwanted_offers_per_episode": 0.0,
+    "offers_out_of_reach": 107,
+    "offers": 275,
+    "alerts": 105,
+    "alert_precision": 1.0,
+    "offer_precision": 1.0,
+    "offer_success": 0.6145454545454545,
+    "collisions_per_episode": 0.025,
+    "collisions_total": 5,
+    "episodes_with_collision": 5,
+    "person_collision_steps_total": 4,
+    "episodes_with_person_collision": 4,
+    "action_changes_per_episode": 17.535,
+    "mean_distance_to_person": 2.469184001499695,
+    "time_in_personal_space_per_episode": 3.052,
+    "median_distance_to_person": 1.797859792794157,
+    "time_accompanying_per_episode": 33.285,
+    "initiative_per_episode": 47.725,
+    "initiative_share": 0.9150608762343015,
+    "interruptions_per_episode": 0.203,
+    "interruption_close_solo_per_episode": 0.0,
+    "time_blocking_person_per_episode": 0.203,
+    "person_gave_up_total": 0,
+    "metres_driven_total": 3145.7526428013184,
+    "metres_per_episode": 15.728763214006593,
+    "action_share": {
+      "ALERT": 0.00875,
+      "APPROACH": 0.34608333333333335,
+      "FOLLOW": 0.5435833333333333,
+      "MOVE_AWAY": 0.06991666666666667,
+      "OFFER_HELP": 0.022916666666666665,
+      "RETURN_HOME": 0.00875
+    }
+  }
+}
